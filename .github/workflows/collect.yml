@@ -1,0 +1,58 @@
+name: Collect winter navigation data
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may start runs a few minutes late)
+  workflow_dispatch:          # "Run workflow" button for testing
+
+permissions:
+  contents: write             # lets the workflow push data to the 'data' branch
+
+concurrency:
+  group: collect
+  cancel-in-progress: false   # runs queue up instead of overlapping
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Check out data branch (create it on first run)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REPO" data > /dev/null; then
+            git clone --quiet --depth 1 --branch data "$REPO" databranch
+          else
+            mkdir databranch && cd databranch
+            git init --quiet -b data && git remote add origin "$REPO"
+            echo "# Collected data (Source: Fintraffic / digitraffic.fi, license CC 4.0 BY)" > README.md
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Collect
+        run: python src/collect.py --out databranch/data
+
+      - name: Commit and push data
+        working-directory: databranch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit --quiet -m "data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git push --quiet origin data && exit 0
+            git pull --quiet --rebase origin data; sleep 5
+          done
+          exit 1

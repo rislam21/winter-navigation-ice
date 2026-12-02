@@ -1,0 +1,88 @@
+# How ice changes ship behaviour in the Gulf of Bothnia
+
+Every winter, ships sailing to northern Finnish and Swedish ports have to cross hundreds of
+kilometres of sea ice, often behind an icebreaker. This project collects open ship-tracking
+(AIS), icebreaker and ice-chart data for a full winter. It then measures how ships actually
+behave in ice: sailing freely, following an icebreaker in a convoy, waiting, or crawling slowly.
+
+**Author:** Rabiul Islam · MSc Data Analytics, University of Turku
+
+## Pipeline
+
+```
+Digitraffic AIS ─┐
+Winter nav. API ─┼─► collect.py (GitHub Actions, every 10 min) ─► Parquet on 'data' branch
+                 │                                                   │
+FMI ice charts ──┴─► get_ice.py (laptop, monthly) ────────────────► │
+                                                                     ▼
+                                       DuckDB ─► analyze.py (segments + clustering) ─► dashboard
+```
+
+| Part | Tool | Runs where |
+|---|---|---|
+| Collect ship positions + icebreaker data | `src/collect.py` | GitHub Actions, every 10 min, free |
+| Store | Parquet files on the `data` branch, backed up to Seafile | GitHub + your laptop |
+| Ice thickness | `src/get_ice.py` (Copernicus Marine) | your laptop, once a month |
+| Query + analysis | DuckDB, pandas, scikit-learn (`src/analyze.py`) | your laptop |
+
+## Data layout (on the `data` branch)
+
+```
+data/ais/date=2026-12-03/101000.parquet        ship positions, one file per run
+data/vessels/date=2026-12-03/10.parquet        ship names, types, sizes (hourly)
+data/winternav/date=2026-12-03/10_dirways.json.gz   icebreaker routes (hourly, raw)
+data/winternav/date=2026-12-03/10_vessels.json.gz   icebreaker info (hourly, raw)
+```
+
+Query everything at once with DuckDB:
+
+```sql
+SELECT date, count(*) AS positions, count(DISTINCT mmsi) AS ships
+FROM read_parquet('data/ais/*/*.parquet', hive_partitioning = true)
+GROUP BY date ORDER BY date;
+```
+
+## Setup (one time, about 10 minutes)
+
+1. Create a **public** GitHub repo called `winter-navigation-ice` and upload these files
+   (public repos get unlimited free GitHub Actions minutes).
+2. Open the **Actions** tab, choose *Collect winter navigation data* → **Run workflow**.
+   The first run creates the `data` branch. After that, it runs by itself every 10 minutes.
+3. If the push step fails with a permission error: *Settings → Actions → General →
+   Workflow permissions → Read and write permissions*.
+
+## Working on your laptop
+
+```bash
+# Get the data into your Seafile folder (first time)
+git clone --branch data --single-branch https://github.com/rislam21/winter-navigation-ice.git ~/Seafile/winter-nav-data
+# Update it (e.g. weekly)
+cd ~/Seafile/winter-nav-data && git pull
+
+# Analyse
+pip install -r requirements.txt
+python src/analyze.py --data ~/Seafile/winter-nav-data/data --k 4
+```
+
+`analyze.py` cuts each ship's track into 1-hour segments and computes speed, stops, distance,
+straightness, turning and distance to the nearest icebreaker. It then clusters the segments
+into behaviour groups. Name the clusters by reading `outputs/cluster_summary.csv`.
+
+## Tests
+
+```bash
+pytest -q tests     # offline, uses fake API responses
+```
+
+## Roadmap
+
+- [x] Collector + automatic schedule
+- [x] Behaviour segments + clustering
+- [ ] Join ice thickness to every segment (by position and day)
+- [ ] Model: how much ice slows ships, by ship size/type
+- [ ] Dashboard: winter map of delays and bottlenecks
+
+## Data sources and licences
+
+- Ship positions, vessel metadata, winter navigation: **Source: Fintraffic / digitraffic.fi, license CC 4.0 BY**
+- Sea ice: Finnish Meteorological Institute via Copernicus Marine Service (free, registration required)
