@@ -1,0 +1,84 @@
+"""Offline tests for the historical analysis with synthetic data."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "historical"))
+from common import cell_area_km2, parse_period, winter_label  # noqa: E402
+from compare import build_table, correlations, plots  # noqa: E402
+from ice_severity import severity_from_arrays  # noqa: E402
+from traffic import window_sum  # noqa: E402
+
+
+def test_winter_label():
+    assert winter_label(2019, 12) == "2019-20"
+    assert winter_label(2020, 3) == "2019-20"
+    assert winter_label(1999, 12) == "1999-00"
+
+
+def test_parse_period():
+    assert parse_period("vd_2019_01_cargo.tif") == (2019, 1)
+    assert parse_period("EMODnet_201912.tif") == (2019, 12)
+    assert parse_period("2015.tif") == (2015, None)
+    assert parse_period("ShipDensity_2021_All.tif") == (2021, None)
+    assert parse_period("readme.txt") == (None, None)
+
+
+def test_cell_area_is_about_one_degree_box():
+    lat = np.arange(64.0, 65.0, 0.01)
+    lon = np.arange(22.0, 23.0, 0.01)
+    total = cell_area_km2(lat, lon).sum()
+    expected = 111.32 * 111.32 * np.cos(np.radians(64.5))   # ~5,300 km2
+    assert abs(total - expected) / expected < 0.02
+
+
+def test_severity_peaks_on_coldest_day():
+    lat, lon = np.linspace(64, 65, 20), np.linspace(22, 23, 20)
+    times = pd.date_range("2020-01-01", periods=5).values
+    conc = np.zeros((5, 20, 20))
+    conc[1, :10] = 100          # percent, half the area
+    conc[3] = 100               # whole area on day 4 -> peak
+    thick = np.where(conc > 0, 40.0, 0.0)   # cm
+    conc[:, 0, 0] = np.nan      # land cell
+    r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
+    assert r["date_of_max"] == "2020-01-04"
+    assert r["ice_days"] == 2
+    assert 4000 < r["max_extent_km2"] < 6500
+    assert abs(r["peak_mean_thickness_cm"] - 40) < 1e-6
+    assert r["max_volume_km3"] > 0
+
+
+def test_window_sum_ignores_nodata():
+    assert window_sum(np.array([[1.0, -9999.0], [np.nan, 2.0]]), nodata=-9999) == 3.0
+
+
+def fake_inputs():
+    winters = ["2017-18", "2018-19", "2019-20", "2020-21", "2021-22"]
+    extent = [120e3, 90e3, 37e3, 80e3, 60e3]
+    severity = pd.DataFrame({"max_extent_km2": extent, "ice_days": [150, 130, 90, 125, 110]},
+                            index=pd.Index(winters, name="winter"))
+    rows = []
+    for (w, e) in zip(winters, extent):
+        start = int(w[:4])
+        for m in (6, 7, 8):
+            rows.append({"source": "emodnet", "ship_type": "09", "year": start, "month": m, "value": 1000.0})
+        for y, m in [(start, 12), (start + 1, 1), (start + 1, 2), (start + 1, 3), (start + 1, 4)]:
+            rows.append({"source": "emodnet", "ship_type": "09", "year": y, "month": m, "value": 1000 - e / 400})
+        rows.append({"source": "helcom", "ship_type": "all", "year": start + 1, "month": None, "value": 5e5})
+    stats = pd.DataFrame({"season": ["2019-20", "2020-21"], "avg_wait_hours": [2.6, 4.0],
+                          "source": ["a", "b"]})
+    return severity, pd.DataFrame(rows), stats
+
+
+def test_table_correlations_and_plots(tmp_path):
+    table = build_table(*fake_inputs())
+    assert table.loc["2019-20", "avg_wait_hours"] == 2.6
+    assert table.loc["2017-18", "winter_to_summer_ratio"] < table.loc["2019-20", "winter_to_summer_ratio"]
+    corr = correlations(table)
+    row = corr[(corr.severity == "max_extent_km2") & (corr.outcome == "winter_to_summer_ratio")].iloc[0]
+    assert row.pearson_r < -0.99          # harsher winter -> relatively less traffic (by construction)
+    plots(table, tmp_path)
+    assert (tmp_path / "severity_by_winter.png").exists()
+    assert (tmp_path / "severity_vs_shipping.png").exists()

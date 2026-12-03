@@ -74,10 +74,19 @@ into behaviour groups. Name the clusters by reading `outputs/cluster_summary.csv
 pytest -q tests     # offline, uses fake API responses
 ```
 
+## Historical analysis (2006 → today)
+
+The `historical/` folder looks back over about 20 winters using free archives: FMI ice charts,
+EMODnet monthly vessel density and HELCOM yearly traffic maps. It also uses icebreaker season
+results. The question is whether harsh winters reduce shipping and make icebreaker waits
+longer. See [`historical/README.md`](historical/README.md).
+
 ## Roadmap
 
 - [x] Collector + automatic schedule
 - [x] Behaviour segments + clustering
+- [x] Historical scripts: winter severity 2006→, shipping density, icebreaker statistics
+- [ ] Run the historical analysis and publish the charts
 - [ ] Join ice thickness to every segment (by position and day)
 - [ ] Model: how much ice slows ships, by ship size/type
 - [ ] Dashboard: winter map of delays and bottlenecks
@@ -86,3 +95,4 @@ pytest -q tests     # offline, uses fake API responses
 
 - Ship positions, vessel metadata, winter navigation: **Source: Fintraffic / digitraffic.fi, license CC 4.0 BY**
 - Sea ice: Finnish Meteorological Institute via Copernicus Marine Service (free, registration required)
+- Historical traffic: EMODnet Human Activities vessel density (CC BY 4.0), HELCOM shipping traffic intensity

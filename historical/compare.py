@@ -1,0 +1,144 @@
+"""
+Put it together: do harsh winters change shipping and icebreaker performance?
+
+Inputs (from the other scripts):
+    historical/outputs/winter_severity.csv
+    historical/outputs/traffic.csv
+    historical/season_stats.csv          (icebreaker season results, filled by hand)
+Outputs:
+    historical/outputs/history_table.csv   one row per winter
+    historical/outputs/correlations.csv
+    historical/outputs/severity_by_winter.png
+    historical/outputs/severity_vs_shipping.png
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from common import winter_label
+
+WINTER_MONTHS = (12, 1, 2, 3, 4)
+SUMMER_MONTHS = (6, 7, 8)
+
+
+def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
+    """Per winter: EMODnet winter/summer traffic ratio and HELCOM yearly crossings."""
+    out = []
+    monthly = traffic[(traffic["source"] == "emodnet") & traffic["month"].notna()].copy()
+    if len(monthly):
+        monthly["month"] = monthly["month"].astype(int)
+        tot = monthly.groupby(["year", "month"])["value"].sum().reset_index()
+        tot["winter"] = [winter_label(y, m) for y, m in zip(tot["year"], tot["month"])]
+        w = tot[tot["month"].isin(WINTER_MONTHS)].groupby("winter")["value"].mean()
+        s = tot[tot["month"].isin(SUMMER_MONTHS)].groupby("winter")["value"].mean()  # summer before
+        out.append(pd.DataFrame({"winter_vessel_hours_per_month": w,
+                                 "summer_vessel_hours_per_month": s}))
+    yearly = traffic[traffic["source"] == "helcom"]
+    if len(yearly):
+        y = yearly.groupby("year")["value"].sum()
+        # the calendar year holds Jan-Apr of the winter that started the year before
+        y.index = [winter_label(int(yr), 1) for yr in y.index]
+        out.append(pd.DataFrame({"helcom_yearly_crossings": y}))
+    if not out:
+        return pd.DataFrame()
+    df = pd.concat(out, axis=1)
+    if "winter_vessel_hours_per_month" in df:
+        df["winter_to_summer_ratio"] = df["winter_vessel_hours_per_month"] / df["summer_vessel_hours_per_month"]
+    return df
+
+
+def build_table(severity: pd.DataFrame, traffic: pd.DataFrame, stats: pd.DataFrame) -> pd.DataFrame:
+    table = severity.copy()
+    table.index.name = "winter"
+    t = winter_traffic(traffic)
+    if len(t):
+        table = table.join(t, how="outer")
+    s = stats.set_index("season").drop(columns=["source"], errors="ignore")
+    return table.join(s, how="outer").sort_index()
+
+
+def correlations(table: pd.DataFrame, min_n: int = 4) -> pd.DataFrame:
+    from scipy.stats import pearsonr, spearmanr
+
+    sev = [c for c in ("max_extent_km2", "volume_days_km3", "ice_days") if c in table]
+    targets = [c for c in ("winter_to_summer_ratio", "helcom_yearly_crossings", "avg_wait_hours",
+                           "pct_without_waiting", "assistances", "icebreaker_operating_days") if c in table]
+    rows = []
+    for a in sev:
+        for b in targets:
+            d = table[[a, b]].apply(pd.to_numeric, errors="coerce").dropna()
+            if len(d) < min_n or d[a].nunique() < 2 or d[b].nunique() < 2:
+                continue
+            r, p = pearsonr(d[a], d[b])
+            rho, _ = spearmanr(d[a], d[b])
+            rows.append({"severity": a, "outcome": b, "n_winters": len(d),
+                         "pearson_r": round(r, 2), "p_value": round(p, 3), "spearman_rho": round(rho, 2)})
+    return pd.DataFrame(rows)
+
+
+def plots(table: pd.DataFrame, out: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if "max_extent_km2" in table:
+        sev = table["max_extent_km2"].dropna() / 1000
+        fig, ax = plt.subplots(figsize=(10, 4))
+        ax.bar(sev.index, sev.values, color="#4a7fb5")
+        ax.set_ylabel("Max ice extent (1000 km²)")
+        ax.set_title("Gulf of Bothnia: how severe was each winter?")
+        ax.tick_params(axis="x", rotation=60)
+        fig.tight_layout()
+        fig.savefig(out / "severity_by_winter.png", dpi=150)
+        plt.close(fig)
+
+    pairs = [(c, lbl) for c, lbl in (("winter_to_summer_ratio", "Winter / summer cargo+tanker traffic"),
+                                     ("avg_wait_hours", "Avg. icebreaker waiting time (h)"),
+                                     ("helcom_yearly_crossings", "HELCOM yearly ship crossings"))
+             if c in table and table[c].notna().sum() >= 2 and "max_extent_km2" in table]
+    if pairs:
+        fig, axes = plt.subplots(1, len(pairs), figsize=(5 * len(pairs), 4), squeeze=False)
+        for ax, (col, label) in zip(axes[0], pairs):
+            d = table[["max_extent_km2", col]].dropna()
+            ax.scatter(d["max_extent_km2"] / 1000, d[col], color="#c0504d")
+            for w, row in d.iterrows():
+                ax.annotate(w, (row["max_extent_km2"] / 1000, row[col]), fontsize=7,
+                            xytext=(3, 3), textcoords="offset points")
+            if len(d) >= 3:
+                k, b = np.polyfit(d["max_extent_km2"] / 1000, d[col], 1)
+                xs = np.linspace(d["max_extent_km2"].min(), d["max_extent_km2"].max(), 10) / 1000
+                ax.plot(xs, k * xs + b, color="grey", linestyle="--")
+            ax.set_xlabel("Max ice extent (1000 km²)")
+            ax.set_ylabel(label)
+        fig.suptitle("Harsher winter, different shipping?")
+        fig.tight_layout()
+        fig.savefig(out / "severity_vs_shipping.png", dpi=150)
+        plt.close(fig)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default="historical/outputs")
+    ap.add_argument("--stats", default="historical/season_stats.csv")
+    args = ap.parse_args()
+    out = Path(args.dir)
+
+    sev_path, tr_path = out / "winter_severity.csv", out / "traffic.csv"
+    severity = pd.read_csv(sev_path, index_col="winter") if sev_path.exists() else pd.DataFrame()
+    traffic = pd.read_csv(tr_path) if tr_path.exists() else pd.DataFrame(columns=["source", "year", "month", "value"])
+    table = build_table(severity, traffic, pd.read_csv(args.stats))
+    table.to_csv(out / "history_table.csv")
+    corr = correlations(table)
+    corr.to_csv(out / "correlations.csv", index=False)
+    plots(table, out)
+    print(table.round(2).to_string())
+    print("\nCorrelations (few winters -> treat as hints, not proof):")
+    print(corr.to_string(index=False) if len(corr) else "  not enough overlapping winters yet")
+
+
+if __name__ == "__main__":
+    main()
