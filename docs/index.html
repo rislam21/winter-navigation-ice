@@ -30,20 +30,24 @@
   footer { margin-top:18px; font-size:12px; color:var(--muted); }
   footer a { color:inherit; }
   .ship-icon { background:none; border:none; }
+  .leaflet-tile-pane { filter: grayscale(.75) brightness(1.08); }   /* calm base map, ships stand out */
+  .head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
   #toggle { display:none; }
   @media (max-width: 760px) {
     #app { flex-direction:column-reverse; }
     #panel { width:100%; max-height:42%; border-right:none; border-top:1px solid var(--line); padding:12px 14px; }
     #panel.collapsed { max-height:52px; overflow:hidden; }
-    #toggle { display:block; position:absolute; right:14px; margin-top:-2px; background:none; border:1px solid var(--line); border-radius:8px; padding:2px 10px; }
+    #toggle { display:block; flex:none; background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 12px; font-size:16px; }
   }
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="panel">
-    <button id="toggle" aria-label="Show or hide panel">☰</button>
-    <h1>Gulf of Bothnia, live</h1>
+    <div class="head">
+      <h1>Gulf of Bothnia, live</h1>
+      <button id="toggle" aria-label="Show or hide panel">☰</button>
+    </div>
     <p class="sub">Winter ship traffic and icebreakers, updated about every 10 minutes.</p>
     <p class="sub" id="updated">Loading…</p>
 
@@ -66,7 +70,7 @@
 
     <footer>
       Part of <a href="https://github.com/rislam21/winter-navigation-ice">winter-navigation-ice</a> by Rabiul Islam.<br>
-      Ship data: Fintraffic / digitraffic.fi, license CC 4.0 BY. Map: © OpenStreetMap contributors, © CARTO, OpenSeaMap.<br>
+      Ship data: Fintraffic / digitraffic.fi, license CC 4.0 BY. Map: © OpenStreetMap contributors, OpenSeaMap.<br>
       Not for navigation.
     </footer>
   </aside>
@@ -91,8 +95,9 @@ const NAV = { 0: "Under way (engine)", 1: "At anchor", 2: "Not under command", 3
 const BAY_LAT = 63.5;   // north of the Quark = Bothnian Bay
 
 const map = L.map("map", { zoomControl: true }).setView([63.3, 21.5], 6);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 18, attribution: "© OpenStreetMap contributors © CARTO" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+map.fitBounds([[60.3, 17.0], [66.0, 25.8]]);
 const seamarks = L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", {
   maxZoom: 18, attribution: "OpenSeaMap" });
 const layers = {}; Object.keys(CATS).forEach(c => layers[c] = L.layerGroup().addTo(map));
