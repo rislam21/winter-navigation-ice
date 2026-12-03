@@ -60,3 +60,28 @@ def test_segments_and_clusters():
     assert by.loc[100, "straightness"] > 0.9
     out = cluster(seg[seg.mmsi != 999], k=3)
     assert out["cluster"].nunique() == 3
+
+
+def test_build_live_keeps_two_hour_trails_and_names():
+    import json
+    from collect import build_live, ship_category
+
+    assert ship_category("71", "SOME CARGO") == "cargo"
+    assert ship_category(None, "Otso") == "icebreaker"
+    assert ship_category(pd.NA, None) == "other"
+
+    meta = parse_vessels([{"mmsi": 1, "name": "OTSO ", "shipType": 99, "destination": pd.NA},
+                          {"mmsi": 2, "name": pd.NA, "shipType": 80}], {1, 2}, NOW)
+    live = {}
+    for i in range(15):                                     # 15 runs, 10 min apart = 140 min
+        t = NOW + timedelta(minutes=10 * i)
+        pos = parse_locations({"features": [feature(1, 22.0 + 0.01 * i, 64.5, 5.0, ts=t),
+                                            feature(2, 21.0, 63.0, 0.0, ts=t)]}, t)
+        live = build_live(pos, live, meta if i == 0 else None,
+                          {"type": "FeatureCollection", "features": []} if i == 0 else None, t)
+        live = json.loads(json.dumps(live))                 # must be valid JSON every time
+    ships = {s["mmsi"]: s for s in live["ships"]}
+    assert ships[1]["name"] == "OTSO" and ships[1]["category"] == "icebreaker"
+    assert ships[2]["name"] is None and ships[2]["category"] == "tanker"
+    assert 12 <= len(ships[1]["trail"]) <= 13               # only the last 2 hours
+    assert live["dirways"]["type"] == "FeatureCollection"   # kept from the first run

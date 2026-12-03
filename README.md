@@ -7,6 +7,8 @@ behave in ice: sailing freely, following an icebreaker in a convoy, waiting, or 
 
 **Author:** Rabiul Islam · MSc Data Analytics, University of Turku
 
+**Live map:** https://rislam21.github.io/winter-navigation-ice/ (ships and icebreakers, updated every 10 minutes)
+
 ## Pipeline
 
 ```
@@ -89,6 +91,8 @@ longer. See [`historical/README.md`](historical/README.md).
 - [ ] Run the historical analysis and publish the charts
 - [ ] Join ice thickness to every segment (by position and day)
 - [ ] Model: how much ice slows ships, by ship size/type
+- [x] Live map (GitHub Pages, `docs/index.html`)
+- [ ] Ice thickness layer on the live map
 - [ ] Dashboard: winter map of delays and bottlenecks
 
 ## Data sources and licences

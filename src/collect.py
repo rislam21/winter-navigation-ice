@@ -134,15 +134,97 @@ def write_json_gz(obj, path: Path) -> None:
         json.dump(obj, fh, ensure_ascii=False)
 
 
+ICEBREAKER_NAMES = {
+    "URHO", "SISU", "OTSO", "KONTIO", "POLARIS", "VOIMA", "FENNICA", "NORDICA",
+    "ODEN", "ATLE", "FREJ", "YMER", "ALE",
+}
+TRAIL_MINUTES = 120
+
+
+def _clean(v):
+    """pandas missing values -> None, so the result can be written as JSON."""
+    try:
+        return None if pd.isna(v) else (v.item() if hasattr(v, "item") else v)
+    except (TypeError, ValueError):
+        return v
+
+
+def ship_category(ship_type, name) -> str:
+    """Group AIS ship type codes into a few map categories."""
+    if isinstance(name, str) and name.strip().upper() in ICEBREAKER_NAMES:
+        return "icebreaker"
+    try:
+        t = int(ship_type)
+    except (TypeError, ValueError):
+        return "other"
+    if 70 <= t <= 79:
+        return "cargo"
+    if 80 <= t <= 89:
+        return "tanker"
+    if 60 <= t <= 69:
+        return "passenger"
+    if t in (31, 32, 52):
+        return "tug"
+    return "other"
+
+
+def build_live(positions: pd.DataFrame, previous: dict, meta: pd.DataFrame | None,
+               dirways, now: datetime) -> dict:
+    """Small JSON for the live map: current ships, 2-hour trails, names, icebreaker routes."""
+    vessels = dict(previous.get("vessels", {}))
+    if meta is not None and len(meta):
+        for row in meta.itertuples(index=False):
+            name = _clean(getattr(row, "name", None))
+            vessels[str(row.mmsi)] = {
+                "name": name.strip() or None if isinstance(name, str) else None,
+                "type": _clean(getattr(row, "shipType", None)),
+                "destination": _clean(getattr(row, "destination", None)),
+            }
+    trails = {s["mmsi"]: s.get("trail", []) for s in previous.get("ships", [])}
+    cutoff = int(now.timestamp()) - TRAIL_MINUTES * 60
+
+    ships = []
+    for row in positions.itertuples(index=False):
+        mmsi = int(row.mmsi)
+        t = int(row.position_time.timestamp()) if pd.notna(row.position_time) else int(now.timestamp())
+        trail = [p for p in trails.get(mmsi, []) if p[2] >= cutoff and p[2] < t]
+        trail.append([round(float(row.lat), 4), round(float(row.lon), 4), t])
+        info = vessels.get(str(mmsi), {})
+
+        def num(v, nd=1):
+            return None if pd.isna(v) else round(float(v), nd)
+
+        ships.append({
+            "mmsi": mmsi, "name": info.get("name"),
+            "category": ship_category(info.get("type"), info.get("name")),
+            "destination": info.get("destination"),
+            "lat": round(float(row.lat), 4), "lon": round(float(row.lon), 4),
+            "sog": num(row.sog), "cog": num(row.cog, 0), "heading": num(row.heading, 0),
+            "navStat": None if pd.isna(row.navStat) else int(row.navStat),
+            "time": t, "trail": trail,
+        })
+    seen = {str(s["mmsi"]) for s in ships}
+    vessels = {k: v for k, v in vessels.items() if k in seen or k in set(map(str, trails))}
+    return {
+        "updated": now.isoformat(),
+        "source": "Fintraffic / digitraffic.fi, license CC 4.0 BY",
+        "ships": ships,
+        "vessels": vessels,
+        "dirways": dirways if dirways is not None else previous.get("dirways"),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data", help="output folder")
+    ap.add_argument("--live", help="folder for latest.json used by the live map")
     args = ap.parse_args()
 
     out = Path(args.out)
     now = datetime.now(timezone.utc).replace(microsecond=0)
     day = f"date={now:%Y-%m-%d}"
     failures = 0
+    meta, dirways = None, None
 
     # 1) Ship positions, every run
     try:
@@ -156,10 +238,13 @@ def main() -> int:
     # 2) Hourly extras (only if this hour is not saved yet)
     hour = f"{now:%H}"
     vessels_file = out / "vessels" / day / f"{hour}.parquet"
-    if not vessels_file.exists() and len(positions):
+    live_file = Path(args.live) / "latest.json" if args.live else None
+    first_live = live_file is not None and not live_file.exists()
+    if (not vessels_file.exists() or first_live) and len(positions):
         try:
             meta = parse_vessels(get_json("/ais/v1/vessels"), set(positions["mmsi"]), now)
-            write_parquet(meta, vessels_file)
+            if not vessels_file.exists():
+                write_parquet(meta, vessels_file)
             print(f"Vessels: {len(meta)} metadata rows saved")
         except Exception as exc:
             print(f"Vessel metadata failed: {exc}", file=sys.stderr)
@@ -167,17 +252,29 @@ def main() -> int:
 
     for name in ("vessels", "dirways"):
         target = out / "winternav" / day / f"{hour}_{name}.json.gz"
-        if target.exists():
+        if target.exists() and not (first_live and name == "dirways"):
             continue
         try:
-            write_json_gz(
-                {"collected_at": now.isoformat(), "data": get_json(f"/winter-navigation/v2/{name}")},
-                target,
-            )
+            data = get_json(f"/winter-navigation/v2/{name}")
+            if not target.exists():
+                write_json_gz({"collected_at": now.isoformat(), "data": data}, target)
+            if name == "dirways":
+                dirways = data
             print(f"Winter navigation {name}: saved")
         except Exception as exc:
             print(f"Winter navigation {name} failed: {exc}", file=sys.stderr)
             failures += 1
+
+    # 3) Live map file (overwritten every run, not kept in history)
+    if live_file is not None and len(positions):
+        try:
+            previous = json.loads(live_file.read_text()) if live_file.exists() else {}
+            live = build_live(positions, previous, meta, dirways, now)
+            live_file.parent.mkdir(parents=True, exist_ok=True)
+            live_file.write_text(json.dumps(live, separators=(",", ":")))
+            print(f"Live map: {len(live['ships'])} ships written")
+        except Exception as exc:
+            print(f"Live map failed: {exc}", file=sys.stderr)
 
     # Fail the run only if everything failed, so GitHub emails you
     return 1 if failures and not len(positions) else 0

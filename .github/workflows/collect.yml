@@ -33,6 +33,11 @@ jobs:
             echo "# Collected data (Source: Fintraffic / digitraffic.fi, license CC 4.0 BY)" > README.md
           fi
 
+      - name: Get the current live map file
+        run: |
+          mkdir -p live
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/live/latest.json" -o live/latest.json || rm -f live/latest.json
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -41,7 +46,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Collect
-        run: python src/collect.py --out databranch/data
+        run: python src/collect.py --out databranch/data --live live
 
       - name: Commit and push data
         working-directory: databranch
@@ -56,3 +61,17 @@ jobs:
             git pull --quiet --rebase origin data; sleep 5
           done
           exit 1
+
+      - name: Publish live map file (branch 'live', always a single commit)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f live/latest.json ] || { echo "No live file"; exit 0; }
+          cd live
+          git init --quiet -b live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit --quiet -m "live $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live
