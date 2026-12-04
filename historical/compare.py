@@ -25,6 +25,30 @@ WINTER_MONTHS = (12, 1, 2, 3, 4)
 SUMMER_MONTHS = (6, 7, 8)
 
 
+SHIP_TYPES = ("cargo", "container", "fishing", "other", "passenger", "rorocargo", "service",
+              "tanker", "unknown")
+
+
+def file_ship_type(name: str) -> str:
+    """'2021_Cargo_AIS_Shipping_Density.tif' -> 'cargo'; 'all_shiptypes_all_months2023.tif' -> 'all'."""
+    n = str(name).lower().replace(" ", "_")
+    if "all_shiptype" in n or "all shiptype" in n:
+        return "all"
+    for t in SHIP_TYPES:
+        if f"_{t}_" in f"_{n}":
+            return t
+    return "all"
+
+
+def only_all_ship_types(yearly: pd.DataFrame) -> pd.DataFrame:
+    """From 2019 HELCOM ships one file for all ships plus one per ship type.
+    Keep only the all-ships file for each year, so no year is counted twice."""
+    if yearly.empty or "file" not in yearly:
+        return yearly
+    yearly = yearly.assign(file_type=yearly["file"].map(file_ship_type))
+    return yearly[yearly["file_type"] == "all"]
+
+
 def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
     """Per winter: EMODnet winter/summer traffic ratio and HELCOM yearly crossings."""
     out = []
@@ -37,7 +61,7 @@ def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
         s = tot[tot["month"].isin(SUMMER_MONTHS)].groupby("winter")["value"].mean()  # summer before
         out.append(pd.DataFrame({"winter_vessel_hours_per_month": w,
                                  "summer_vessel_hours_per_month": s}))
-    yearly = traffic[traffic["source"] == "helcom"]
+    yearly = only_all_ship_types(traffic[traffic["source"] == "helcom"])
     if len(yearly):
         y = yearly.groupby("year")["value"].sum()
         # the calendar year holds Jan-Apr of the winter that started the year before

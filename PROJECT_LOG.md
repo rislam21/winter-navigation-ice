@@ -28,6 +28,13 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **First charts (H7)** and findings: harshest winters 2010–11, 2009–10, 2023–24, 2012–13; mildest
+  2014–15, 2007–08, 2019–20; no steady trend, big swings. Icebreaker waiting time rises with severity
+  (2.6 h in 2019–20, 4.8 h in 2024–25, 6.4 h in 2023–24), but only 3 winters, so it's a hint.
+  Yearly ship traffic shows no link to severity.
+- **Bug fixed:** HELCOM gives one all-ships file plus one file per ship type from 2019 on, and the
+  per-type files were added on top. 2020–21 and 2021–22 looked ~3x too high. `compare.py` now
+  keeps only the all-ships file per year (test added). Re-run H7 only.
 - **First historical result (H3 + H4):** 20 winters of FMI ice data downloaded (2006–07 to 2025–26) and
   turned into `historical/outputs/winter_severity.csv`. Max ice extent in the Gulf of Bothnia box ranged
   from ~29,000 km² (2015–16) and ~36,000 km² (2019–20, matching the record-mild Baltic winter) to

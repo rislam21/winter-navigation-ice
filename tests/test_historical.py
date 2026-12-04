@@ -82,3 +82,20 @@ def test_table_correlations_and_plots(tmp_path):
     plots(table, tmp_path)
     assert (tmp_path / "severity_by_winter.png").exists()
     assert (tmp_path / "severity_vs_shipping.png").exists()
+
+
+def test_helcom_counts_each_year_once():
+    from compare import file_ship_type, winter_traffic
+    assert file_ship_type("2021_Cargo_AIS_Shipping_Density.tif") == "cargo"
+    assert file_ship_type("2020 Tanker AIS Shipping Density.tif") == "tanker"
+    assert file_ship_type("2020 All shiptype AIS Shipping Density.tif") == "all"
+    assert file_ship_type("all_shiptypes_all_months2023.tif") == "all"
+    assert file_ship_type("2015.tif") == "all"
+    rows = [{"source": "helcom", "year": 2021, "month": None, "value": 100.0,
+             "file": "2021_All_shiptype_AIS_Shipping_Density.tif"},
+            {"source": "helcom", "year": 2021, "month": None, "value": 60.0,
+             "file": "2021_Cargo_AIS_Shipping_Density.tif"},
+            {"source": "helcom", "year": 2015, "month": None, "value": 90.0, "file": "2015.tif"}]
+    t = winter_traffic(pd.DataFrame(rows))
+    assert t.loc["2020-21", "helcom_yearly_crossings"] == 100.0
+    assert t.loc["2014-15", "helcom_yearly_crossings"] == 90.0
