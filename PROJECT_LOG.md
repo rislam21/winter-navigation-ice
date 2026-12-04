@@ -28,6 +28,10 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Historical analysis made one-click:** added VS Code tasks H1–H7 (install libraries, Copernicus login,
+  download ice 2006–2025, winter severity, HELCOM traffic, traffic sums, compare + charts) and
+  H-extra (EMODnet, large). Documented in `LOCAL_SETUP.md`. Decision: start with ice + HELCOM, leave
+  EMODnet (several GB, would also sync to Seafile) for later.
 - **Local VS Code setup added** so the project runs on the Windows laptop: `.vscode/` (recommended
   extensions, settings, one-click tasks), `scripts/setup.ps1` (creates `.venv`, installs
   `requirements-dev.txt`), `scripts/update_data.ps1` (downloads/updates the `data` branch into

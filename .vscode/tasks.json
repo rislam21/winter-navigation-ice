@@ -36,6 +36,58 @@
       "type": "shell",
       "command": "git pull",
       "problemMatcher": []
+    },
+    {
+      "label": "H1. Historical: install libraries (once)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m pip install -r historical/requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "H2. Historical: Copernicus login (once)",
+      "type": "shell",
+      "command": ".venv/Scripts/copernicusmarine.exe login",
+      "problemMatcher": [],
+      "presentation": {
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "H3. Historical: download ice data 2006-2025",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/download_ice.py --first 2006 --last 2025",
+      "problemMatcher": []
+    },
+    {
+      "label": "H4. Historical: winter severity from ice",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/ice_severity.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "H5. Historical: download HELCOM traffic (small)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/download_traffic.py helcom",
+      "problemMatcher": []
+    },
+    {
+      "label": "H6. Historical: sum traffic in the Gulf of Bothnia",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/traffic.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "H7. Historical: compare + charts",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/compare.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "H-extra. Historical: download EMODnet traffic (LARGE, several GB)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/download_traffic.py emodnet",
+      "problemMatcher": []
     }
   ]
 }

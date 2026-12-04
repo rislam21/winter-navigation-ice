@@ -35,6 +35,24 @@ You never need to share Seafile passwords with anyone.
 
 Or open **`notebooks/explore.ipynb`**, choose the **.venv** kernel (top right) and run cells with Shift+Enter.
 
+## Historical analysis (optional, any time)
+
+First run **Get code updates (git pull)** if these tasks are missing. You also need a free
+Copernicus account: https://marine.copernicus.eu
+
+| Task | What it does |
+|---|---|
+| H1. Historical: install libraries (once) | xarray, rasterio, copernicusmarine, scipy |
+| H2. Historical: Copernicus login (once) | type your Copernicus username + password in the terminal |
+| H3. Historical: download ice data 2006-2025 | one file per winter into `historical\data\ice` (can take a while) |
+| H4. Historical: winter severity from ice | `historical\outputs\winter_severity.csv` |
+| H5. Historical: download HELCOM traffic (small) | yearly ship traffic maps 2006-2024 |
+| H6. Historical: sum traffic in the Gulf of Bothnia | `historical\outputs\traffic.csv` |
+| H7. Historical: compare + charts | table, correlations and two charts in `historical\outputs` |
+| H-extra. … EMODnet (LARGE) | monthly maps, several GB. Leave for later, it also syncs to Seafile |
+
+Run them in order H1 to H7. Each one can be re-run safely, and finished downloads are skipped.
+
 ## Where the data lives
 
 ```
