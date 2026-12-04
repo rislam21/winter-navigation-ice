@@ -20,6 +20,9 @@ def test_winter_label():
 
 def test_parse_period():
     assert parse_period("vd_2019_01_cargo.tif") == (2019, 1)
+    assert parse_period("vesseldensity_09_20200101.tif") == (2020, 1)
+    assert parse_period("vesseldensity_10_20171201.tif") == (2017, 12)
+    assert parse_period("2020 All shiptype AIS Shipping Density.tif") == (2020, None)
     assert parse_period("EMODnet_201912.tif") == (2019, 12)
     assert parse_period("2015.tif") == (2015, None)
     assert parse_period("ShipDensity_2021_All.tif") == (2021, None)
@@ -106,3 +109,21 @@ def test_helcom_counts_each_year_once_and_skips_2021_2022():
     assert t.loc["2019-20", "helcom_cargo_tanker_crossings"] == 70.0
     assert "2020-21" not in t.index                       # 2021 data not comparable
     assert t.loc["2022-23", "helcom_yearly_crossings"] == 110.0
+
+
+def test_severity_handles_mixed_units_per_day():
+    lat, lon = np.linspace(64, 65, 10), np.linspace(22, 23, 10)
+    times = pd.date_range("2016-01-01", periods=4).values
+    conc = np.zeros((4, 10, 10))
+    conc[0] = 100.0        # percent
+    conc[1] = 1.0          # fraction, same full cover
+    conc[2] = 0.9          # fraction
+    thick = np.zeros((4, 10, 10))
+    thick[0] = 40.0        # cm
+    thick[1] = 0.4         # m
+    thick[2] = 0.3         # m
+    thick[2, 0, 0] = 9.0   # impossible value -> ignored
+    r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
+    assert r["ice_days"] == 3                       # all three icy days count
+    assert abs(r["peak_mean_thickness_cm"] - 40) < 1e-6
+    assert "mixes" in r["notes"]

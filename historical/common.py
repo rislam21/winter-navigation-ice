@@ -26,8 +26,12 @@ def cell_area_km2(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
 
 
 def parse_period(name: str) -> tuple[int | None, int | None]:
-    """Find year and (optional) month in a file name, e.g. 'vd_2019_01.tif' -> (2019, 1)."""
-    m = re.search(r"(20\d{2})[_-]?(0[1-9]|1[0-2])(?!\d)", name)
+    """Find year and (optional) month in a file name:
+    'vesseldensity_09_20200101.tif' -> (2020, 1), 'vd_2019_01.tif' -> (2019, 1), '2015.tif' -> (2015, None)."""
+    m = re.search(r"(?<!\d)(20\d{2})(0[1-9]|1[0-2])([0-3]\d)(?!\d)", name)   # 20200101 (YYYYMMDD)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    m = re.search(r"(?<!\d)(20\d{2})[_-]?(0[1-9]|1[0-2])(?!\d)", name)
     if m:
         return int(m.group(1)), int(m.group(2))
     m = re.search(r"(?<!\d)(20\d{2})(?!\d)", name)

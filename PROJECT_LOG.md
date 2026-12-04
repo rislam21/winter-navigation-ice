@@ -28,6 +28,14 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **EMODnet downloaded** (cargo 09 + tanker 10, 96 monthly maps each, 2017–2024). Two bugs found in the
+  terminal output and fixed:
+  1. File names use `YYYYMMDD` (`vesseldensity_09_20200101.tif`). The old parser read 2020 as years
+     2000–2005 and could not read the others. `parse_period` now understands YYYYMMDD first (tests added).
+  2. Winter 2015–16 gave impossible ice values (16 ice days, 535 cm peak thickness). Ice files can mix
+     units between days (percent vs fraction, cm vs m), so units are now detected **day by day**, fill
+     values are dropped, thickness above 3 m is ignored, and each winter prints a `[check: …]` note when
+     something was corrected. Re-run H4, H6 and H7.
 - **Result: cargo + tanker traffic vs winter severity** (HELCOM, 2006–2024 without 2017, 2018, 2021, 2022):
   values 6.9–8.5 million, only a weak downward slope with ice volume. The biggest drops match the
   economy, not the ice: 2008–09 (2009 financial crisis) is lowest, 2006–07 and 2007–08 (pre-crisis boom)

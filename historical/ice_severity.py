@@ -17,6 +17,7 @@ import pandas as pd
 from common import cell_area_km2
 
 CONC_NAMES = ("sea_ice_area_fraction", "siconc", "ice_concentration", "SIC", "conc")
+MAX_THICKNESS_M = 3.0   # charted Baltic ice thickness is far below this; larger values are errors
 THICK_NAMES = ("sea_ice_thickness", "sithick", "ice_thickness", "SIT", "thick")
 
 
@@ -26,10 +27,17 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
     conc may be a fraction (0-1) or percent (0-100). At least one of conc/thick is required.
     """
     area = cell_area_km2(np.asarray(lat, float), np.asarray(lon, float))
+    notes = []
     if conc is not None:
         conc = np.asarray(conc, float)
-        if np.nanmax(conc) > 1.5:          # percent -> fraction
-            conc = conc / 100.0
+        conc = np.where(conc < 0, np.nan, conc)                    # fill values
+        # units are decided day by day: some files mix percent (0-100) and fraction (0-1)
+        day_max = np.nanmax(np.where(np.isnan(conc), -1, conc), axis=(1, 2))
+        pct_days = day_max > 1.5
+        if pct_days.any() and not pct_days.all():
+            notes.append(f"concentration mixes % and fraction ({pct_days.sum()} of {len(pct_days)} days in %)")
+        conc = np.where(pct_days[:, None, None], conc / 100.0, conc)
+        conc = np.clip(conc, 0, 1)
         ice = np.nan_to_num(conc) >= 0.15
         cover = np.where(ice, np.nan_to_num(conc), 0.0)
     else:
@@ -44,15 +52,24 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
         "mean_extent_km2": float(extent.mean()),
     }
     if thick is not None:
-        th = np.nan_to_num(np.asarray(thick, float))
-        if th.max() > 20:                                         # stored in cm -> m
-            th = th / 100.0
+        th = np.asarray(thick, float)
+        th = np.where(th < 0, np.nan, th)                          # fill values
+        day_max = np.nanmax(np.where(np.isnan(th), -1, th), axis=(1, 2))
+        cm_days = day_max > 5                                      # > 5 m is impossible: stored in cm
+        if cm_days.any() and not cm_days.all():
+            notes.append(f"thickness mixes cm and m ({cm_days.sum()} of {len(cm_days)} days in cm)")
+        th = np.where(cm_days[:, None, None], th / 100.0, th)
+        too_thick = th > MAX_THICKNESS_M
+        if np.nansum(too_thick):
+            notes.append(f"{int(np.nansum(too_thick))} cells thicker than {MAX_THICKNESS_M} m ignored")
+        th = np.nan_to_num(np.where(too_thick, np.nan, th))
         vol = (th * cover * area).sum(axis=(1, 2)) / 1000.0     # km3 per day
         peak = int(extent.argmax())
         on_ice = ice[peak]
         out["max_volume_km3"] = float(vol.max())
         out["volume_days_km3"] = float(vol.sum())               # severity over the whole winter
         out["peak_mean_thickness_cm"] = float(th[peak][on_ice].mean() * 100) if on_ice.any() else 0.0
+    out["notes"] = "; ".join(notes)
     return out
 
 
@@ -91,7 +108,10 @@ def main() -> None:
     for f in sorted(Path(args.ice).glob("ice_*.nc")):
         try:
             rows.append(severity_from_file(f))
-            print(f"{f.name}: max extent {rows[-1]['max_extent_km2']:,.0f} km2")
+            r = rows[-1]
+            print(f"{f.name}: max extent {r['max_extent_km2']:,.0f} km2, ice days {r['ice_days']}"
+                  + (f", peak thickness {r['peak_mean_thickness_cm']:.0f} cm" if 'peak_mean_thickness_cm' in r else "")
+                  + (f"  [check: {r['notes']}]" if r.get('notes') else ""))
         except Exception as exc:
             print(f"{f.name}: skipped ({exc})")
     df = pd.DataFrame(rows).set_index("winter").sort_index()
