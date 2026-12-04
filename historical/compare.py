@@ -80,16 +80,25 @@ def correlations(table: pd.DataFrame, min_n: int = 4) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def severity_column(table: pd.DataFrame) -> tuple[str, str, float]:
+    """Best available severity measure: total ice volume over the winter, else max extent.
+    Max extent saturates when the whole Gulf of Bothnia freezes, so volume ranks harsh winters better."""
+    if "volume_days_km3" in table and table["volume_days_km3"].notna().sum() >= 2:
+        return "volume_days_km3", "Ice volume over the winter (km³·days)", 1.0
+    return "max_extent_km2", "Max ice extent (1000 km²)", 1000.0
+
+
 def plots(table: pd.DataFrame, out: Path) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    if "max_extent_km2" in table:
-        sev = table["max_extent_km2"].dropna() / 1000
+    col, label_x, scale = severity_column(table)
+    if col in table:
+        sev = table[col].dropna() / scale
         fig, ax = plt.subplots(figsize=(10, 4))
         ax.bar(sev.index, sev.values, color="#4a7fb5")
-        ax.set_ylabel("Max ice extent (1000 km²)")
+        ax.set_ylabel(label_x)
         ax.set_title("Gulf of Bothnia: how severe was each winter?")
         ax.tick_params(axis="x", rotation=60)
         fig.tight_layout()
@@ -99,20 +108,20 @@ def plots(table: pd.DataFrame, out: Path) -> None:
     pairs = [(c, lbl) for c, lbl in (("winter_to_summer_ratio", "Winter / summer cargo+tanker traffic"),
                                      ("avg_wait_hours", "Avg. icebreaker waiting time (h)"),
                                      ("helcom_yearly_crossings", "HELCOM yearly ship crossings"))
-             if c in table and table[c].notna().sum() >= 2 and "max_extent_km2" in table]
+             if c in table and table[c].notna().sum() >= 2 and col in table]
     if pairs:
         fig, axes = plt.subplots(1, len(pairs), figsize=(5 * len(pairs), 4), squeeze=False)
-        for ax, (col, label) in zip(axes[0], pairs):
-            d = table[["max_extent_km2", col]].dropna()
-            ax.scatter(d["max_extent_km2"] / 1000, d[col], color="#c0504d")
-            for w, row in d.iterrows():
-                ax.annotate(w, (row["max_extent_km2"] / 1000, row[col]), fontsize=7,
-                            xytext=(3, 3), textcoords="offset points")
+        for ax, (ycol, label) in zip(axes[0], pairs):
+            d = table[[col, ycol]].apply(pd.to_numeric, errors="coerce").dropna()
+            x = d[col] / scale
+            ax.scatter(x, d[ycol], color="#c0504d")
+            for w, xv, yv in zip(d.index, x, d[ycol]):
+                ax.annotate(w, (xv, yv), fontsize=7, xytext=(3, 3), textcoords="offset points")
             if len(d) >= 3:
-                k, b = np.polyfit(d["max_extent_km2"] / 1000, d[col], 1)
-                xs = np.linspace(d["max_extent_km2"].min(), d["max_extent_km2"].max(), 10) / 1000
+                k, b = np.polyfit(x, d[ycol], 1)
+                xs = np.linspace(x.min(), x.max(), 10)
                 ax.plot(xs, k * xs + b, color="grey", linestyle="--")
-            ax.set_xlabel("Max ice extent (1000 km²)")
+            ax.set_xlabel(label_x)
             ax.set_ylabel(label)
         fig.suptitle("Harsher winter, different shipping?")
         fig.tight_layout()

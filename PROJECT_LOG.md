@@ -28,6 +28,13 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **First historical result (H3 + H4):** 20 winters of FMI ice data downloaded (2006–07 to 2025–26) and
+  turned into `historical/outputs/winter_severity.csv`. Max ice extent in the Gulf of Bothnia box ranged
+  from ~29,000 km² (2015–16) and ~36,000 km² (2019–20, matching the record-mild Baltic winter) to
+  97,844 km², the whole box frozen, in 2009–10, 2010–11, 2012–13 and 2023–24.
+- **Fix:** max extent hits a ceiling when the whole gulf freezes, so it can't rank the harshest winters.
+  `compare.py` now uses total ice volume over the winter (`volume_days_km3`) for the charts when
+  available, and falls back to max extent.
 - **Seafile:** added `historical/data/` to `seafile-ignore.txt`. Raw historical downloads (ice charts
   ~2–6 GB, EMODnet several GB) can be downloaded again, so they are not synced; results in
   `historical/outputs/` are still backed up. Estimate for task H3 (ice 2006–2025): ~30 min–2 h, ~2–6 GB.
