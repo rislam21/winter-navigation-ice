@@ -84,18 +84,25 @@ def test_table_correlations_and_plots(tmp_path):
     assert (tmp_path / "severity_vs_shipping.png").exists()
 
 
-def test_helcom_counts_each_year_once():
+def test_helcom_counts_each_year_once_and_skips_2021_2022():
     from compare import file_ship_type, winter_traffic
     assert file_ship_type("2021_Cargo_AIS_Shipping_Density.tif") == "cargo"
     assert file_ship_type("2020 Tanker AIS Shipping Density.tif") == "tanker"
     assert file_ship_type("2020 All shiptype AIS Shipping Density.tif") == "all"
     assert file_ship_type("all_shiptypes_all_months2023.tif") == "all"
-    assert file_ship_type("2015.tif") == "all"
-    rows = [{"source": "helcom", "year": 2021, "month": None, "value": 100.0,
-             "file": "2021_All_shiptype_AIS_Shipping_Density.tif"},
-            {"source": "helcom", "year": 2021, "month": None, "value": 60.0,
-             "file": "2021_Cargo_AIS_Shipping_Density.tif"},
-            {"source": "helcom", "year": 2015, "month": None, "value": 90.0, "file": "2015.tif"}]
+    assert file_ship_type("CARGO_all_months_2023.tif") == "cargo"
+    assert file_ship_type("2006 Unknown AIS Shiping density.tif") == "unknown"
+    rows = [
+        {"source": "helcom", "year": 2020, "month": None, "value": 100.0, "file": "2020 All shiptype AIS Shipping Density.tif"},
+        {"source": "helcom", "year": 2020, "month": None, "value": 50.0, "file": "2020 Cargo AIS Shipping Density.tif"},
+        {"source": "helcom", "year": 2020, "month": None, "value": 20.0, "file": "2020 Tanker AIS Shipping Density.tif"},
+        {"source": "helcom", "year": 2020, "month": None, "value": 30.0, "file": "2020 Passenger AIS Shipping Density.tif"},
+        {"source": "helcom", "year": 2021, "month": None, "value": 350.0, "file": "2021_All_shiptype_AIS_Shipping_Density.tif"},
+        {"source": "helcom", "year": 2023, "month": None, "value": 110.0, "file": "all_shiptypes_all_months2023.tif"},
+        {"source": "helcom", "year": 2023, "month": None, "value": 55.0, "file": "CARGO_all_months_2023.tif"},
+    ]
     t = winter_traffic(pd.DataFrame(rows))
-    assert t.loc["2020-21", "helcom_yearly_crossings"] == 100.0
-    assert t.loc["2014-15", "helcom_yearly_crossings"] == 90.0
+    assert t.loc["2019-20", "helcom_yearly_crossings"] == 100.0
+    assert t.loc["2019-20", "helcom_cargo_tanker_crossings"] == 70.0
+    assert "2020-21" not in t.index                       # 2021 data not comparable
+    assert t.loc["2022-23", "helcom_yearly_crossings"] == 110.0

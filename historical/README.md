@@ -51,6 +51,8 @@ For each winter (Nov–mid June), inside the Gulf of Bothnia box (17–25.8°E, 
   **hints**, not proof. The script reports n, Pearson r, p-value and Spearman rho for every pair.
 - Traffic also depends on the economy, sanctions (Russia trade after 2022) and port changes.
 - EMODnet notes that 2024 is less complete (satellite AIS gap from June 2024).
+- HELCOM's 2021 and 2022 maps use a different method (all ships ~35 M vs 11–13 M in other years,
+  cargo ×4 but passenger lower), so `compare.py` leaves those two years out.
 - Fill more rows of `season_stats.csv` from Arctia and Fintraffic end-of-season news, always with a source link.
 
 Sources: Copernicus Marine Service (FMI), EMODnet Human Activities (CC BY 4.0), HELCOM, Arctia.

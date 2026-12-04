@@ -28,6 +28,12 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **HELCOM data checked line by line** (`traffic.csv`): every year 2006–2024 has an all-ships file plus
+  per-type files, so all years had been double-counted (fixed: all-ships file only). The 2021 and 2022
+  maps use a different method (all ships ~35 M vs 11–13 M in other years, cargo ×4 but passenger
+  lower), so they are **left out** of the comparison (`HELCOM_NOT_COMPARABLE`). Added
+  **cargo + tanker crossings** per year, the traffic most affected by ice. The chart now shows that
+  instead of all ships. Tests updated.
 - **First charts (H7)** and findings: harshest winters 2010–11, 2009–10, 2023–24, 2012–13; mildest
   2014–15, 2007–08, 2019–20; no steady trend, big swings. Icebreaker waiting time rises with severity
   (2.6 h in 2019–20, 4.8 h in 2024–25, 6.4 h in 2023–24), but only 3 winters, so it's a hint.

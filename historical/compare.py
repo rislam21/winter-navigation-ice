@@ -40,13 +40,30 @@ def file_ship_type(name: str) -> str:
     return "all"
 
 
-def only_all_ship_types(yearly: pd.DataFrame) -> pd.DataFrame:
-    """From 2019 HELCOM ships one file for all ships plus one per ship type.
-    Keep only the all-ships file for each year, so no year is counted twice."""
-    if yearly.empty or "file" not in yearly:
-        return yearly
-    yearly = yearly.assign(file_type=yearly["file"].map(file_ship_type))
-    return yearly[yearly["file_type"] == "all"]
+# HELCOM's 2021 and 2022 maps were made with a different method: all ships ~35 million vs 11-13 million
+# in every other year, cargo ~4x higher but passenger traffic lower. Not comparable, so left out.
+HELCOM_NOT_COMPARABLE = {2021, 2022}
+
+
+def helcom_by_type(yearly: pd.DataFrame) -> pd.DataFrame:
+    """From 2006 HELCOM ships one file for all ships plus one per ship type. Return per year:
+    all ships (the all-ships file only, never summed with the per-type files) and cargo + tanker."""
+    if yearly.empty:
+        return pd.DataFrame()
+    if "file" in yearly:
+        yearly = yearly.assign(file_type=yearly["file"].map(file_ship_type))
+    else:
+        yearly = yearly.assign(file_type="all")
+    yearly = yearly[~yearly["year"].astype(int).isin(HELCOM_NOT_COMPARABLE)]
+    out = pd.DataFrame({
+        "helcom_yearly_crossings": yearly[yearly["file_type"] == "all"].groupby("year")["value"].sum(),
+        "helcom_cargo_tanker_crossings": yearly[yearly["file_type"].isin(["cargo", "tanker"])]
+                                         .groupby("year")["value"].sum(),
+    })
+    out = out.replace(0, np.nan)
+    # the calendar year holds Jan-Apr of the winter that started the year before
+    out.index = [winter_label(int(yr), 1) for yr in out.index]
+    return out
 
 
 def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
@@ -61,12 +78,9 @@ def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
         s = tot[tot["month"].isin(SUMMER_MONTHS)].groupby("winter")["value"].mean()  # summer before
         out.append(pd.DataFrame({"winter_vessel_hours_per_month": w,
                                  "summer_vessel_hours_per_month": s}))
-    yearly = only_all_ship_types(traffic[traffic["source"] == "helcom"])
-    if len(yearly):
-        y = yearly.groupby("year")["value"].sum()
-        # the calendar year holds Jan-Apr of the winter that started the year before
-        y.index = [winter_label(int(yr), 1) for yr in y.index]
-        out.append(pd.DataFrame({"helcom_yearly_crossings": y}))
+    h = helcom_by_type(traffic[traffic["source"] == "helcom"])
+    if len(h):
+        out.append(h)
     if not out:
         return pd.DataFrame()
     df = pd.concat(out, axis=1)
@@ -88,8 +102,9 @@ def build_table(severity: pd.DataFrame, traffic: pd.DataFrame, stats: pd.DataFra
 def correlations(table: pd.DataFrame, min_n: int = 4) -> pd.DataFrame:
     from scipy.stats import pearsonr, spearmanr
 
-    sev = [c for c in ("max_extent_km2", "volume_days_km3", "ice_days") if c in table]
-    targets = [c for c in ("winter_to_summer_ratio", "helcom_yearly_crossings", "avg_wait_hours",
+    sev = [c for c in ("volume_days_km3", "max_extent_km2", "ice_days") if c in table]
+    targets = [c for c in ("winter_to_summer_ratio", "helcom_yearly_crossings",
+                           "helcom_cargo_tanker_crossings", "avg_wait_hours",
                            "pct_without_waiting", "assistances", "icebreaker_operating_days") if c in table]
     rows = []
     for a in sev:
@@ -131,7 +146,8 @@ def plots(table: pd.DataFrame, out: Path) -> None:
 
     pairs = [(c, lbl) for c, lbl in (("winter_to_summer_ratio", "Winter / summer cargo+tanker traffic"),
                                      ("avg_wait_hours", "Avg. icebreaker waiting time (h)"),
-                                     ("helcom_yearly_crossings", "HELCOM yearly ship crossings"))
+                                     ("helcom_cargo_tanker_crossings",
+                                      "HELCOM yearly cargo + tanker crossings"))
              if c in table and table[c].notna().sum() >= 2 and col in table]
     if pairs:
         fig, axes = plt.subplots(1, len(pairs), figsize=(5 * len(pairs), 4), squeeze=False)
