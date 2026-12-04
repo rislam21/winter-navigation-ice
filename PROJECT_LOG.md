@@ -39,6 +39,8 @@ the date, what was done, why, and anything that needs follow-up.
 - **Seafile backup set up:** installed the Seafile desktop client and connected it to `https://seafile.utu.fi`
   with UTU single sign-on (the normal email/password login does not work for SSO accounts; use the
   "Single Sign On" button). The project folder is synced as a Seafile library.
+- **Local setup confirmed working** on the Windows laptop (Dell7520): VS Code tasks 1 (setup `.venv`),
+  2 (download data) and 3 (DuckDB summary) ran successfully.
 
 ## 2026-12-04
 
