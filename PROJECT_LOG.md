@@ -13,7 +13,7 @@ the date, what was done, why, and anything that needs follow-up.
 | Live map website | GitHub Pages, `main` → `/docs` | https://rislam21.github.io/winter-navigation-ice/ |
 | Collector schedule | **cron-job.org** job "winter-nav collector", every 10 min | calls the GitHub API `workflow_dispatch` for `collect.yml`; GitHub's own `schedule` is only a backup (unreliable) |
 | Access token | GitHub fine-grained token `winter-nav-trigger` | repo `winter-navigation-ice` only, Actions: Read and write. **Expires ~4 March 2027**, renew before then and update the cron-job.org `Authorization` header |
-| Backup storage | Seafile (500 GB) | pull the `data` branch weekly; archive each winter as a GitHub Release |
+| Backup storage | Seafile (500 GB), `https://seafile.utu.fi`, desktop client with UTU SSO | project folder synced as a library; run task "2. Get latest data" weekly; archive each winter as a GitHub Release |
 
 ## Open follow-ups
 
@@ -36,6 +36,9 @@ the date, what was done, why, and anything that needs follow-up.
 - Decisions: no DuckDB account is needed (it is a library). Seafile backup works by keeping the project
   folder in the Seafile sync area. No Seafile credentials are shared.
 - Delivered as `winter-navigation-ice.zip` (includes git history, so `git pull` works).
+- **Seafile backup set up:** installed the Seafile desktop client and connected it to `https://seafile.utu.fi`
+  with UTU single sign-on (the normal email/password login does not work for SSO accounts; use the
+  "Single Sign On" button). The project folder is synced as a Seafile library.
 
 ## 2026-12-04
 
