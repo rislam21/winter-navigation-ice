@@ -13,18 +13,34 @@ Every change to the project is recorded in [`PROJECT_LOG.md`](PROJECT_LOG.md).
 
 ## Pipeline
 
+```mermaid
+flowchart LR
+  subgraph S["1. Data sources (free)"]
+    A["Digitraffic AIS<br/>ship positions"]
+    W["Winter navigation API<br/>icebreakers, dirways"]
+    I["FMI ice charts<br/>via Copernicus"]
+  end
+  T["cron-job.org timer<br/>every 10 min"] --> C["2. Collector<br/>GitHub Actions"]
+  A --> C
+  W --> C
+  C --> P
+  C --> L["Live map<br/>GitHub Pages"]
+  subgraph ST["3. Storage"]
+    P["Parquet files<br/>data branch"] --> SF["Seafile 500 GB<br/>backup"]
+    P --> D["DuckDB<br/>SQL over Parquet"]
+  end
+  I --> D
+  H["Historical archives<br/>ice, EMODnet, HELCOM 2006→"] --> AN
+  D --> AN["4. Analysis<br/>clustering + prediction"]
+  AN --> R["5. Results dashboard<br/>planned"]
 ```
-Digitraffic AIS ─┐
-Winter nav. API ─┼─► collect.py (GitHub Actions, every 10 min) ─► Parquet on 'data' branch
-                 │                                                   │
-FMI ice charts ──┴─► get_ice.py (laptop, monthly) ────────────────► │
-                                                                     ▼
-                                       DuckDB ─► analyze.py (segments + clustering) ─► dashboard
-```
+
+Live map: https://rislam21.github.io/winter-navigation-ice/ · Whiteboard version of this diagram:
+https://claude.ai/artifact/Km7NY1eGybHitQaF32iCzR
 
 | Part | Tool | Runs where |
 |---|---|---|
-| Collect ship positions + icebreaker data | `src/collect.py` | GitHub Actions, every 10 min, free |
+| Collect ship positions + icebreaker data | `src/collect.py` | GitHub Actions, started every 10 min by cron-job.org, free |
 | Store | Parquet files on the `data` branch, backed up to Seafile | GitHub + your laptop |
 | Ice thickness | `src/get_ice.py` (Copernicus Marine) | your laptop, once a month |
 | Query + analysis | DuckDB, pandas, scikit-learn (`src/analyze.py`) | your laptop |

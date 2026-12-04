@@ -28,6 +28,11 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-04
 
+- **Pipeline diagram updated** to match the current setup, in two places:
+  the README now has a Mermaid diagram (GitHub draws it automatically), and the Claude whiteboard
+  "Winter navigation data pipeline" got new boxes for the cron-job.org timer, the live map (GitHub Pages)
+  and the historical archives. The collector box now says "every 10 min" (was wrongly "every 5 min"),
+  Parquet is "one file per run (data branch)", and the dashboard is marked as planned.
 - **Problem found:** GitHub's built-in scheduler had started the collector only twice in two days
   (expected every 10 minutes). Only 4 data snapshots existed (2–4 Dec).
 - **Fix:** created a GitHub fine-grained personal access token `winter-nav-trigger`
