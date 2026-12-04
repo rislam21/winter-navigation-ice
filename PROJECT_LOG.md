@@ -1,0 +1,75 @@
+# Project log
+
+Every action taken on this project, newest first. Add a new entry for each change:
+the date, what was done, why, and anything that needs follow-up.
+
+## Current setup at a glance
+
+| Part | Where | Notes |
+|---|---|---|
+| Code | `main` branch | collector, analysis, historical scripts, live map |
+| Collected data | `data` branch | Parquet per run (`data/ais/date=…/HHMMSS.parquet`), hourly vessel metadata and winter navigation JSON |
+| Live map data | `live` branch | `latest.json`, overwritten every run (no history kept) |
+| Live map website | GitHub Pages, `main` → `/docs` | https://rislam21.github.io/winter-navigation-ice/ |
+| Collector schedule | **cron-job.org** job "winter-nav collector", every 10 min | calls the GitHub API `workflow_dispatch` for `collect.yml`; GitHub's own `schedule` is only a backup (unreliable) |
+| Access token | GitHub fine-grained token `winter-nav-trigger` | repo `winter-navigation-ice` only, Actions: Read and write. **Expires ~4 March 2027**, renew before then and update the cron-job.org `Authorization` header |
+| Backup storage | Seafile (500 GB) | pull the `data` branch weekly; archive each winter as a GitHub Release |
+
+## Open follow-ups
+
+- [ ] **25 Feb 2027**: renew the GitHub token and update cron-job.org (reminder set)
+- [ ] **21 Dec 2026**: check collected data, pull to Seafile, run first clustering (reminder set)
+- [ ] Run the historical analysis on the laptop (`historical/README.md`)
+- [ ] Add an ice-thickness layer to the live map
+- [ ] Email researchers (VTT: Robin Berglund, VoyStat author) once the first results exist
+- [ ] Add a "Related work" section to the README (VoyStat, IceTrafPrep, IceCast, Chalmers digital twin)
+
+---
+
+## 2026-12-04
+
+- **Problem found:** GitHub's built-in scheduler had started the collector only twice in two days
+  (expected every 10 minutes). Only 4 data snapshots existed (2–4 Dec).
+- **Fix:** created a GitHub fine-grained personal access token `winter-nav-trigger`
+  (only this repo, Actions: Read and write, 90 days, expires ~4 March 2027).
+- Set up a free **cron-job.org** job "winter-nav collector" that POSTs to
+  `https://api.github.com/repos/rislam21/winter-navigation-ice/actions/workflows/collect.yml/dispatches`
+  every 10 minutes (headers: Authorization Bearer token, Accept `application/vnd.github+json`,
+  `X-GitHub-Api-Version: 2022-11-28`, Content-Type JSON; body `{"ref":"main"}`).
+  Test run returned **204** and a successful run appeared on GitHub at 21:26 UTC.
+- Reminder set for 25 Feb 2027 to renew the token.
+- Checked GitHub storage limits: files < 100 MB, repo ideally < 1 GB. Estimate ~300–400 MB per winter,
+  so plan to archive each winter as a GitHub Release + Seafile and reset the `data` branch.
+- Started this project log.
+
+## 2026-12-03
+
+- **Live map fixes:** switched base map from CARTO (now requires an API key) to OpenStreetMap
+  (greyed so ships stand out), map now opens fitted to the Gulf of Bothnia, fixed the mobile ☰ button
+  overlapping the icebreaker list, renamed "Icebreakers at sea" → "Icebreakers in the area".
+- Enabled **GitHub Pages** (Settings → Pages → `main` / `/docs`). Site confirmed working.
+- **Live map added:** `docs/index.html` (Leaflet). Shows ships by type, heading arrows, 2-hour trails,
+  icebreakers, dirways, live stats (ships, moving, average cargo/tanker speed Bothnian Bay vs Bothnian Sea).
+  The collector now also writes `latest.json` to the `live` branch (force-pushed, single commit).
+  First real file: 252 ships, 243 named, icebreakers Polaris, Frej, Ale, Ymer in port.
+- **Historical analysis added** (`historical/`): ice severity per winter from Copernicus
+  `SEAICE_BAL_PHY_L4_MY_011_019`; EMODnet monthly vessel density (2017–2024) and HELCOM yearly traffic
+  (2006–2024); `season_stats.csv` with icebreaker season results (2019–20, 2020–21, 2023–24, 2024–25,
+  2025–26, each with source); `compare.py` for correlations and charts. Tested offline with synthetic data.
+- **Collector live:** created public repo `rislam21/winter-navigation-ice`, installed the Claude GitHub App
+  on it, pushed the code. First run: 253 ships, 244 vessel metadata rows; winter navigation files empty
+  (season not started yet).
+- Reminder set for 21 Dec 2026 to check the data and run the first clustering.
+- Whiteboard of the pipeline created in Claude.
+
+## 2026-12-02 / 2026-12-03 (planning)
+
+- Project idea chosen after the Arctic Outlook 2026 / LeaderSHIP event description:
+  "How ice changes ship behaviour in the Gulf of Bothnia".
+- Data sources chosen: Fintraffic Digitraffic AIS + winter navigation API (CC 4.0 BY),
+  FMI ice charts via Copernicus Marine.
+- Storage plan: Parquet files queried with DuckDB, backup in Seafile, code on GitHub.
+- Related research found: VTT VoyStat (2006–07 ship travel times in ice), IceTrafPrep, ISABELIA/IceCast,
+  DistAssist, EEDI study; Chalmers AI-augmented ship traffic digital twin (2026–2027).
+- Longer-term ideas: open citable dataset (Zenodo DOI), Python package, live dashboard,
+  transit-time estimator, "digital twin lite".

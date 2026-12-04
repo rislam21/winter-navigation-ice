@@ -9,6 +9,8 @@ behave in ice: sailing freely, following an icebreaker in a convoy, waiting, or 
 
 **Live map:** https://rislam21.github.io/winter-navigation-ice/ (ships and icebreakers, updated every 10 minutes)
 
+Every change to the project is recorded in [`PROJECT_LOG.md`](PROJECT_LOG.md).
+
 ## Pipeline
 
 ```
