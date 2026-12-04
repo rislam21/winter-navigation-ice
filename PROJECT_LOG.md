@@ -28,6 +28,13 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Result: cargo + tanker traffic vs winter severity** (HELCOM, 2006–2024 without 2017, 2018, 2021, 2022):
+  values 6.9–8.5 million, only a weak downward slope with ice volume. The biggest drops match the
+  economy, not the ice: 2008–09 (2009 financial crisis) is lowest, 2006–07 and 2007–08 (pre-crisis boom)
+  are highest, and 2010–11 (harshest winter) is high. Interpretation: the yearly amount of shipping is set
+  by the economy, and ice shows up in delays (waiting times, speed) rather than in fewer ships.
+  Next: more icebreaker seasons in `season_stats.csv`, monthly winter traffic (EMODnet), and this winter's
+  live speeds.
 - **HELCOM data checked line by line** (`traffic.csv`): every year 2006–2024 has an all-ships file plus
   per-type files, so all years had been double-counted (fixed: all-ships file only). The 2021 and 2022
   maps use a different method (all ships ~35 M vs 11–13 M in other years, cargo ×4 but passenger
