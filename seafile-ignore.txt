@@ -1,0 +1,5 @@
+# Tells the Seafile client not to sync these (only works when this folder is a Seafile library root)
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

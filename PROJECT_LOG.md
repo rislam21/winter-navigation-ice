@@ -26,6 +26,17 @@ the date, what was done, why, and anything that needs follow-up.
 
 ---
 
+## 2026-12-05
+
+- **Local VS Code setup added** so the project runs on the Windows laptop: `.vscode/` (recommended
+  extensions, settings, one-click tasks), `scripts/setup.ps1` (creates `.venv`, installs
+  `requirements-dev.txt`), `scripts/update_data.ps1` (downloads/updates the `data` branch into
+  `data-branch/`), `scripts/summary.py` (DuckDB overview), `notebooks/explore.ipynb` (starter notebook),
+  `seafile-ignore.txt`, and the guide `LOCAL_SETUP.md`. macOS/Linux versions: `scripts/*.sh`.
+- Decisions: no DuckDB account is needed (it is a library). Seafile backup works by keeping the project
+  folder in the Seafile sync area. No Seafile credentials are shared.
+- Delivered as `winter-navigation-ice.zip` (includes git history, so `git pull` works).
+
 ## 2026-12-04
 
 - **Pipeline diagram updated** to match the current setup, in two places:

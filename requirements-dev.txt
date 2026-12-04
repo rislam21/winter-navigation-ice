@@ -1,0 +1,5 @@
+# Everything for working on your own computer (the collector on GitHub only needs requirements.txt)
+-r requirements.txt
+pytest>=8.0
+matplotlib>=3.7
+ipykernel>=6.0

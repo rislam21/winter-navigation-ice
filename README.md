@@ -73,6 +73,8 @@ GROUP BY date ORDER BY date;
 
 ## Working on your laptop
 
+Step-by-step for Windows + VS Code: [`LOCAL_SETUP.md`](LOCAL_SETUP.md).
+
 ```bash
 # Get the data into your Seafile folder (first time)
 git clone --branch data --single-branch https://github.com/rislam21/winter-navigation-ice.git ~/Seafile/winter-nav-data

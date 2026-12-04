@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Setup (first time only)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/setup.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Get latest data from GitHub",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/update_data.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Data summary (DuckDB)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe scripts/summary.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "4. Run analysis (clustering)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe src/analyze.py --data data-branch/data --k 4",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m pytest -q tests",
+      "problemMatcher": []
+    },
+    {
+      "label": "Get code updates (git pull)",
+      "type": "shell",
+      "command": "git pull",
+      "problemMatcher": []
+    }
+  ]
+}
