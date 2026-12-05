@@ -17,6 +17,8 @@ import pandas as pd
 from common import cell_area_km2
 
 CONC_NAMES = ("sea_ice_area_fraction", "siconc", "ice_concentration", "SIC", "conc")
+MIN_ICE_DAYS = 60          # the Bothnian Bay freezes every winter for months; fewer days = broken file
+MAX_MISSING_SHARE = 0.10   # more missing days than this -> winter flagged as unreliable
 MAX_THICKNESS_M = 3.0   # charted Baltic ice thickness is far below this; larger values are errors
 THICK_NAMES = ("sea_ice_thickness", "sithick", "ice_thickness", "SIT", "thick")
 
@@ -31,18 +33,20 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
     if conc is not None:
         conc = np.asarray(conc, float)
         conc = np.where(conc < 0, np.nan, conc)                    # fill values
-        # units are decided day by day: some files mix percent (0-100) and fraction (0-1)
-        day_max = np.nanmax(np.where(np.isnan(conc), -1, conc), axis=(1, 2))
-        pct_days = day_max > 1.5
-        if pct_days.any() and not pct_days.all():
-            notes.append(f"concentration mixes % and fraction ({pct_days.sum()} of {len(pct_days)} days in %)")
-        conc = np.where(pct_days[:, None, None], conc / 100.0, conc)
+        if np.nanmax(conc) > 1.5:                                  # whole file in percent
+            conc = conc / 100.0
         conc = np.clip(conc, 0, 1)
+        has_data = np.isfinite(conc).any(axis=(1, 2))
         ice = np.nan_to_num(conc) >= 0.15
         cover = np.where(ice, np.nan_to_num(conc), 0.0)
     else:
-        ice = np.nan_to_num(np.asarray(thick, float)) > 0
+        th0 = np.asarray(thick, float)
+        has_data = np.isfinite(th0).any(axis=(1, 2))
+        ice = np.nan_to_num(th0) > 0
         cover = ice.astype(float)
+    missing_days = int((~has_data).sum())
+    if missing_days > MAX_MISSING_SHARE * len(has_data):
+        notes.append(f"DATA GAP: {missing_days} of {len(has_data)} days have no data")
 
     extent = (ice * area).sum(axis=(1, 2))                       # km2 per day
     out = {
@@ -54,11 +58,8 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
     if thick is not None:
         th = np.asarray(thick, float)
         th = np.where(th < 0, np.nan, th)                          # fill values
-        day_max = np.nanmax(np.where(np.isnan(th), -1, th), axis=(1, 2))
-        cm_days = day_max > 5                                      # > 5 m is impossible: stored in cm
-        if cm_days.any() and not cm_days.all():
-            notes.append(f"thickness mixes cm and m ({cm_days.sum()} of {len(cm_days)} days in cm)")
-        th = np.where(cm_days[:, None, None], th / 100.0, th)
+        if np.nanmax(th) > 5:                                      # whole file in cm (> 5 m is impossible)
+            th = th / 100.0
         too_thick = th > MAX_THICKNESS_M
         if np.nansum(too_thick):
             notes.append(f"{int(np.nansum(too_thick))} cells thicker than {MAX_THICKNESS_M} m ignored")
@@ -69,6 +70,11 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
         out["max_volume_km3"] = float(vol.max())
         out["volume_days_km3"] = float(vol.sum())               # severity over the whole winter
         out["peak_mean_thickness_cm"] = float(th[peak][on_ice].mean() * 100) if on_ice.any() else 0.0
+    if out["ice_days"] < MIN_ICE_DAYS:
+        notes.append(f"DATA GAP: only {out['ice_days']} ice days; the Bothnian Bay freezes every winter, "
+                     "so the file is probably incomplete")
+    out["missing_days"] = missing_days
+    out["data_ok"] = not any(n.startswith("DATA GAP") for n in notes) and out["ice_days"] > 0
     out["notes"] = "; ".join(notes)
     return out
 

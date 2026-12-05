@@ -28,6 +28,14 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Ice units:** the per-day unit check gave false "mixes cm and m" notes (ice-free days look like metres).
+  The data is in cm throughout, so units are decided per file again. Fill values are dropped and >3 m ignored.
+- **2015–16 ice file is incomplete** (only 16 ice days, almost no thickness data, same before and after the
+  unit change). Added a data-gap check: winters with more than 10% of days without data get
+  `data_ok = False` and a `DATA GAP` note (also when a winter has under 60 ice days: the Bothnian Bay
+  freezes every winter), stay in the table, and are left out of charts and
+  correlations. Next: re-download that winter (delete `ice_2015-16.nc`, run H3) and inspect it with
+  the H-check task.
 - **Bug fixed (EMODnet ratio):** "summer before" mixed June of the following year with July–August of
   the start year (2016–17 got only June 2017, ratio 0.70). Now summer = June–August of the year the
   winter starts in, and a winter is only used when all five months Dec–Apr exist (test added).

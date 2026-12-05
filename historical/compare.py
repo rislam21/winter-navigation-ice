@@ -95,8 +95,17 @@ def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+SEVERITY_COLS = ("max_extent_km2", "ice_days", "mean_extent_km2", "max_volume_km3",
+                 "volume_days_km3", "peak_mean_thickness_cm")
+
+
 def build_table(severity: pd.DataFrame, traffic: pd.DataFrame, stats: pd.DataFrame) -> pd.DataFrame:
     table = severity.copy()
+    if "data_ok" in table:   # winters with gaps in the ice file are kept in the table but not analysed
+        bad = ~table["data_ok"].astype(str).str.lower().isin(["true", "1"])
+        for c in SEVERITY_COLS:
+            if c in table:
+                table.loc[bad, c] = np.nan
     table.index.name = "winter"
     t = winter_traffic(traffic)
     if len(t):

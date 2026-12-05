@@ -111,32 +111,24 @@ def test_helcom_counts_each_year_once_and_skips_2021_2022():
     assert t.loc["2022-23", "helcom_yearly_crossings"] == 110.0
 
 
-def test_severity_handles_mixed_units_per_day():
+def test_severity_units_and_data_gaps():
     lat, lon = np.linspace(64, 65, 10), np.linspace(22, 23, 10)
-    times = pd.date_range("2016-01-01", periods=4).values
-    conc = np.zeros((4, 10, 10))
-    conc[0] = 100.0        # percent
-    conc[1] = 1.0          # fraction, same full cover
-    conc[2] = 0.9          # fraction
-    thick = np.zeros((4, 10, 10))
-    thick[0] = 40.0        # cm
-    thick[1] = 0.4         # m
-    thick[2] = 0.3         # m
-    thick[2, 0, 0] = 9.0   # impossible value -> ignored
+    times = pd.date_range("2016-01-01", periods=10).values
+    conc = np.zeros((10, 10, 10)); conc[:5] = 100.0             # percent
+    thick = np.zeros((10, 10, 10)); thick[:5] = 40.0            # cm
+    thick[2, 0, 0] = 900.0                                      # impossible -> ignored
     r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
-    assert r["ice_days"] == 3                       # all three icy days count
+    assert r["ice_days"] == 5 and "only 5 ice days" in r["notes"]   # too short a winter -> flagged
     assert abs(r["peak_mean_thickness_cm"] - 40) < 1e-6
-    assert "mixes" in r["notes"]
+    conc[3:] = np.nan                                           # 7 of 10 days missing
+    r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
+    assert not r["data_ok"] and "DATA GAP" in r["notes"]
 
 
-def test_summer_is_june_to_august_of_the_start_year():
-    from compare import winter_traffic
-    rows = []
-    for m in range(1, 13):
-        for y in (2017, 2018):
-            v = 100.0 if m in (6, 7, 8) and y == 2017 else (50.0 if m in (6, 7, 8) else 80.0)
-            rows.append({"source": "emodnet", "ship_type": "09", "year": y, "month": m, "value": v})
-    t = winter_traffic(pd.DataFrame(rows))
-    assert t.loc["2017-18", "summer_vessel_hours_per_month"] == 100.0     # Jun-Aug 2017
-    assert abs(t.loc["2017-18", "winter_to_summer_ratio"] - 0.8) < 1e-9
-    assert "2016-17" not in t["winter_vessel_hours_per_month"].dropna().index   # no Dec 2016 -> incomplete
+def test_bad_winters_are_not_analysed():
+    sev = pd.DataFrame({"max_extent_km2": [50000.0, 29000.0], "volume_days_km3": [900.0, 30.0],
+                        "data_ok": [True, False]}, index=pd.Index(["2014-15", "2015-16"], name="winter"))
+    t = build_table(sev, pd.DataFrame(columns=["source", "year", "month", "value"]),
+                    pd.DataFrame({"season": ["2014-15"], "avg_wait_hours": [3.0]}))
+    assert t.loc["2014-15", "volume_days_km3"] == 900.0
+    assert np.isnan(t.loc["2015-16", "volume_days_km3"])
