@@ -11,6 +11,28 @@ behave in ice: sailing freely, following an icebreaker in a convoy, waiting, or 
 
 Every change to the project is recorded in [`PROJECT_LOG.md`](PROJECT_LOG.md).
 
+## Results so far (historical analysis, 2006–2026)
+
+**Finding:** ice doesn't reduce how many ships come to the Gulf of Bothnia. It costs **time**:
+longer waits for icebreakers and more hours at sea. This winter's live data is collected to measure exactly that.
+
+![How severe each winter was](docs/img/severity_by_winter.png)
+
+*Ice volume over each winter in the Gulf of Bothnia (FMI ice charts via Copernicus). Harshest: 2010–11, 2009–10, 2023–24, 2012–13.
+Mildest: 2014–15, 2007–08, 2019–20. There is no steady trend towards milder winters, and harsh winters still come back.
+2015–16 is left out because its file in the Copernicus archive is incomplete.*
+
+![Winter severity vs shipping](docs/img/severity_vs_shipping.png)
+
+- **Left (EMODnet, 7 winters):** cargo + tanker vessel-hours in Dec–Apr compared with the summer before. Usually 0.89–0.95,
+  but 1.05 in the harshest winter, 2023–24. EMODnet counts *hours at sea*, so slower ships and waiting add hours.
+- **Middle (Arctia / Fintraffic season reports):** average icebreaker waiting time rises with severity: 2.6 h in 2019–20, 4.8 h in 2024–25, 6.4 h in 2023–24.
+- **Right (HELCOM, 14 winters):** yearly cargo + tanker crossings hardly depend on ice. The ups and downs follow the
+  economy (lowest in 2009, the financial crisis).
+
+*Caveats: few winters, and one point (2023–24) drives the left trend, so treat these as hints, not proof.
+HELCOM 2017–18 are not published and 2021–22 use a different method, so they are excluded. Details: [`historical/README.md`](historical/README.md).*
+
 ## Pipeline
 
 ```mermaid

@@ -19,7 +19,8 @@ the date, what was done, why, and anything that needs follow-up.
 
 - [ ] **25 Feb 2027**: renew the GitHub token and update cron-job.org (reminder set)
 - [ ] **21 Dec 2026**: check collected data, pull to Seafile, run first clustering (reminder set)
-- [ ] Run the historical analysis on the laptop (`historical/README.md`)
+- [x] Run the historical analysis on the laptop (`historical/README.md`)
+- [ ] Add more icebreaker seasons to `historical/season_stats.csv` (only 3 with waiting times)
 - [ ] Add an ice-thickness layer to the live map
 - [ ] Email researchers (VTT: Robin Berglund, VoyStat author) once the first results exist
 - [ ] Add a "Related work" section to the README (VoyStat, IceTrafPrep, IceCast, Chalmers digital twin)
@@ -28,6 +29,8 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **README "Results so far" section added** with the two final historical charts (`docs/img/severity_by_winter.png`,
+  `docs/img/severity_vs_shipping.png`, made on the laptop with H7) and the main finding plus caveats.
 - **Historical results, clean version** (2015–16 excluded as incomplete):
   - EMODnet winter/summer cargo+tanker vessel-hours (7 winters 2017–18 to 2023–24): mostly 0.89–0.95;
     the harshest winter, 2023–24, is highest at 1.05. EMODnet measures **time at sea**, not ship counts,
