@@ -18,6 +18,7 @@
   if (foot) {
     foot.innerHTML = `<div class="wrap">
       Built by Rabiul Islam ·
+      <a href="https://www.linkedin.com/in/rabiul-islam24/">LinkedIn</a> ·
       <a href="https://github.com/rislam21/winter-navigation-ice">Source code on GitHub</a><br>
       Data: Fintraffic / digitraffic.fi (CC 4.0 BY), FMI ice charts via Copernicus Marine Service,
       EMODnet Human Activities (CC BY 4.0), HELCOM, Arctia. Not for navigation.

@@ -34,7 +34,8 @@ the date, what was done, why, and anything that needs follow-up.
   charts, explanations, honest limits, a placeholder for this winter's live results), Method & data (pipeline
   diagram with Mermaid, step-by-step method, data sources and licences, tools, related work) and About
   (background, why the project, skills shown, GitHub link). Shared `assets/style.css` and `assets/site.js`.
-  Checked in a headless browser (desktop + mobile, no errors). To do: add a LinkedIn link on the About page.
+  Checked in a headless browser (desktop + mobile, no errors).
+- Added LinkedIn (https://www.linkedin.com/in/rabiul-islam24/) to the About page and the site footer.
 - **VTT contacts researched:** VTT's chatbot says there is no confirmed ongoing VTT project matching this one.
   The closest VTT service is "Arctic marine technology and ice mechanics" (ice conditions, ice loads, ice
   modelling; no AIS or traffic analysis). People listed there: Jaakko Heinonen (Principal Scientist, ice research;
