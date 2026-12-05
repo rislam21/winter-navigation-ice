@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results – Winter Navigation in the Gulf of Bothnia</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav" id="site-nav" aria-label="Site"></nav>
+
+<section>
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="sub">What 20 winters of open ice and shipping data show, and what this winter's live data will test.</p>
+    <p class="finding">Ice doesn't reduce how many ships come to the Gulf of Bothnia. <strong>It costs time:</strong>
+      longer waits for icebreakers and more hours at sea.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>1. How harsh was each winter?</h2>
+    <figure>
+      <img src="img/severity_by_winter.png" alt="Bar chart of total ice volume in the Gulf of Bothnia for each winter from 2006-07 to 2025-26. Highest in 2010-11, 2009-10, 2023-24 and 2012-13; lowest in 2014-15, 2007-08 and 2019-20.">
+      <figcaption>Total ice volume over each winter (km³·days), from FMI ice charts via Copernicus. 2015–16 is left out
+        because its archive file is incomplete.</figcaption>
+    </figure>
+    <ul class="points">
+      <li><strong>Harshest:</strong> 2010–11, 2009–10, 2023–24, 2012–13. In these winters the whole Gulf of Bothnia froze over.</li>
+      <li><strong>Mildest:</strong> 2014–15, 2007–08, 2019–20.</li>
+      <li>There is no steady trend towards milder winters. Harsh winters keep coming back, as in 2023–24.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>2. Does a harsh winter change shipping?</h2>
+    <figure>
+      <img src="img/severity_vs_shipping.png" alt="Three scatter plots against ice volume: winter-to-summer cargo and tanker vessel-hours (rising to 1.05 in 2023-24), average icebreaker waiting time (2.6 h, 4.8 h, 6.4 h rising with severity), and yearly HELCOM cargo and tanker crossings (no clear relation).">
+      <figcaption>Each point is one winter. Dashed lines are simple linear trends.</figcaption>
+    </figure>
+    <div class="grid c3">
+      <div class="card"><h3>Hours at sea (EMODnet)</h3>
+        <p>Cargo and tanker vessel-hours in December–April, compared with the summer before: usually 0.89–0.95,
+          but <strong>1.05 in the harshest winter, 2023–24</strong>. Slower ships and waiting add hours.</p></div>
+      <div class="card"><h3>Waiting for icebreakers</h3>
+        <p>Average waiting time grows with severity: <strong>2.6 h</strong> (2019–20), <strong>4.8 h</strong> (2024–25),
+          <strong>6.4 h</strong> (2023–24), from Arctia and Fintraffic season reports.</p></div>
+      <div class="card"><h3>Number of ships (HELCOM)</h3>
+        <p>Yearly cargo + tanker crossings hardly depend on ice. The ups and downs follow the economy, with the
+          lowest point in 2009 during the financial crisis.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>3. This winter, live (2026–27)</h2>
+    <p class="sub">The collector has been running since December 2026. When the ice arrives, the speed of ships in the
+      Bothnian Bay should drop first, and the clustering will show how much time ships spend in convoy, waiting
+      or slowed by ice.</p>
+    <p class="card">First live results are planned for <strong>late December 2026</strong>. Until then, follow the ships on the
+      <a href="map.html">live map</a>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Honest limits</h2>
+    <div class="note">
+      <ul class="points">
+        <li>Few winters: 7 with monthly traffic and 3 with waiting times. One winter (2023–24) drives the hours-at-sea trend.
+          Treat these as strong hints, not proof.</li>
+        <li>HELCOM's 2017–2018 maps don't exist, and 2021–2022 use a different method (about 3× higher), so they are left out.</li>
+        <li>Traffic also depends on the economy, sanctions and port changes, not only on ice.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

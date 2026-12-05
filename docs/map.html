@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulf of Bothnia – live winter ship traffic</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#ffffff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); }
+  #app { display:flex; height:100%; }
+  #map { flex:1; }
+  #panel { width:330px; overflow-y:auto; padding:18px 18px 12px; border-right:1px solid var(--line); background:var(--bg); }
+  h1 { font-size:18px; margin:0 0 2px; font-weight:650; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; font-weight:600; }
+  .sub { color:var(--muted); margin:0 0 4px; }
+  #updated.stale { color:#b91c1c; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:3px 0; }
+  .row label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+  .num { font-variant-numeric:tabular-nums; font-weight:600; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .card .big { font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .card .lbl { font-size:12px; color:var(--muted); }
+  #ibList button { all:unset; display:flex; justify-content:space-between; width:100%; padding:4px 6px; border-radius:6px; cursor:pointer; }
+  #ibList button:hover { background:#fef2f2; }
+  .empty { color:var(--muted); font-style:italic; }
+  footer { margin-top:18px; font-size:12px; color:var(--muted); }
+  footer a { color:inherit; }
+  .ship-icon { background:none; border:none; }
+  .leaflet-tile-pane { filter: grayscale(.75) brightness(1.08); }   /* calm base map, ships stand out */
+  .head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  #toggle { display:none; }
+  @media (max-width: 760px) {
+    #app { flex-direction:column-reverse; }
+    #panel { width:100%; max-height:42%; border-right:none; border-top:1px solid var(--line); padding:12px 14px; }
+    #panel.collapsed { max-height:52px; overflow:hidden; }
+    #toggle { display:block; flex:none; background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 12px; font-size:16px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <a href="index.html" style="font-size:13px;color:#64748b;text-decoration:none">← Project home</a>
+    <div class="head">
+      <h1>Gulf of Bothnia, live</h1>
+      <button id="toggle" aria-label="Show or hide panel">☰</button>
+    </div>
+    <p class="sub">Winter ship traffic and icebreakers, updated about every 10 minutes.</p>
+    <p class="sub" id="updated">Loading…</p>
+
+    <h2>Right now</h2>
+    <div class="cards">
+      <div class="card"><div class="big" id="cShips">–</div><div class="lbl">ships in the area</div></div>
+      <div class="card"><div class="big" id="cMoving">–</div><div class="lbl">moving (≥ 1 knot)</div></div>
+      <div class="card"><div class="big" id="cBay">–</div><div class="lbl">avg cargo/tanker speed, Bothnian Bay (kn)</div></div>
+      <div class="card"><div class="big" id="cSea">–</div><div class="lbl">avg cargo/tanker speed, Bothnian Sea (kn)</div></div>
+    </div>
+
+    <h2>Ship types</h2>
+    <div id="legend"></div>
+
+    <h2>Icebreakers in the area</h2>
+    <div id="ibList"><span class="empty">–</span></div>
+
+    <h2>Icebreaker routes (dirways)</h2>
+    <div id="dirInfo" class="sub">–</div>
+
+    <footer>
+      Part of the <a href="index.html">Winter Navigation project</a> by Rabiul Islam
+      (<a href="results.html">results</a>, <a href="https://github.com/rislam21/winter-navigation-ice">code</a>).<br>
+      Ship data: Fintraffic / digitraffic.fi, license CC 4.0 BY. Map: © OpenStreetMap contributors, OpenSeaMap.<br>
+      Not for navigation.
+    </footer>
+  </aside>
+  <div id="map" role="region" aria-label="Map of ships in the Gulf of Bothnia"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA_URL = new URLSearchParams(location.search).get("data")
+  || "https://raw.githubusercontent.com/rislam21/winter-navigation-ice/live/latest.json";
+const REFRESH_MS = 5 * 60 * 1000;
+const CATS = {
+  icebreaker: { label: "Icebreakers", color: "#dc2626" },
+  cargo:      { label: "Cargo",       color: "#2563eb" },
+  tanker:     { label: "Tankers",     color: "#b45309" },
+  passenger:  { label: "Passenger",   color: "#059669" },
+  tug:        { label: "Tugs",        color: "#7c3aed" },
+  other:      { label: "Other",       color: "#6b7280" },
+};
+const NAV = { 0: "Under way (engine)", 1: "At anchor", 2: "Not under command", 3: "Restricted manoeuvrability",
+  4: "Constrained by draught", 5: "Moored", 6: "Aground", 7: "Fishing", 8: "Under way (sailing)", 15: "Not defined" };
+const BAY_LAT = 63.5;   // north of the Quark = Bothnian Bay
+
+const map = L.map("map", { zoomControl: true }).setView([63.3, 21.5], 6);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+map.fitBounds([[60.3, 17.0], [66.0, 25.8]]);
+const seamarks = L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", {
+  maxZoom: 18, attribution: "OpenSeaMap" });
+const layers = {}; Object.keys(CATS).forEach(c => layers[c] = L.layerGroup().addTo(map));
+const dirLayer = L.layerGroup().addTo(map);
+L.control.layers(null, { "Sea marks": seamarks, "Icebreaker routes": dirLayer }, { position: "topright" }).addTo(map);
+
+const visible = Object.fromEntries(Object.keys(CATS).map(c => [c, true]));
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch])); }
+function ago(sec) { const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; }
+
+function icon(ship, color) {
+  const moving = (ship.sog ?? 0) >= 1;
+  const ib = ship.category === "icebreaker";
+  const size = ib ? 22 : 14;
+  const angle = ship.heading != null && ship.heading < 360 ? ship.heading : (ship.cog ?? 0);
+  const shape = moving
+    ? `<path d="M7 0 L13 14 L7 10.5 L1 14 Z" fill="${color}" stroke="#fff" stroke-width="${ib ? 1.6 : 1}"/>`
+    : `<circle cx="7" cy="7" r="${ib ? 5.5 : 4.5}" fill="${color}" stroke="#fff" stroke-width="${ib ? 1.6 : 1}"/>`;
+  return L.divIcon({
+    className: "ship-icon", iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+    html: `<svg width="${size}" height="${size}" viewBox="0 0 14 14" style="transform:rotate(${moving ? angle : 0}deg)">${shape}</svg>`,
+  });
+}
+
+function popup(s) {
+  const nav = s.navStat != null ? (NAV[s.navStat] ?? `Status ${s.navStat}`) : "–";
+  return `<b>${esc(s.name || "MMSI " + s.mmsi)}</b><br>
+    ${esc(CATS[s.category]?.label ?? s.category)} · MMSI ${s.mmsi}<br>
+    Speed ${s.sog ?? "–"} kn · Course ${s.cog ?? "–"}°<br>
+    ${esc(nav)}${s.destination ? "<br>Destination: " + esc(s.destination) : ""}<br>
+    <span style="color:#64748b">Position ${ago(s.time)}</span>`;
+}
+
+function mean(a) { return a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "–"; }
+
+let lastData = null;
+function render(data) {
+  lastData = data;
+  Object.values(layers).forEach(l => l.clearLayers());
+  dirLayer.clearLayers();
+  const counts = Object.fromEntries(Object.keys(CATS).map(c => [c, 0]));
+  const bay = [], sea = [];
+  let moving = 0;
+
+  for (const s of data.ships) {
+    const cat = CATS[s.category] ? s.category : "other";
+    counts[cat]++;
+    if ((s.sog ?? 0) >= 1) {
+      moving++;
+      if (cat === "cargo" || cat === "tanker") (s.lat >= BAY_LAT ? bay : sea).push(s.sog);
+    }
+    const color = CATS[cat].color;
+    if (s.trail && s.trail.length > 1) {
+      L.polyline(s.trail.map(p => [p[0], p[1]]), { color, weight: cat === "icebreaker" ? 2.5 : 1.5,
+        opacity: .55, interactive: false }).addTo(layers[cat]);
+    }
+    L.marker([s.lat, s.lon], { icon: icon(s, color), zIndexOffset: cat === "icebreaker" ? 1000 : 0,
+      title: s.name || String(s.mmsi) }).bindPopup(popup(s)).addTo(layers[cat]);
+  }
+
+  document.getElementById("cShips").textContent = data.ships.length;
+  document.getElementById("cMoving").textContent = moving;
+  document.getElementById("cBay").textContent = mean(bay);
+  document.getElementById("cSea").textContent = mean(sea);
+
+  const upd = new Date(data.updated);
+  const mins = (Date.now() - upd) / 60000;
+  const el = document.getElementById("updated");
+  el.textContent = `Updated ${upd.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} (${ago(upd / 1000)})`;
+  el.classList.toggle("stale", mins > 60);
+
+  document.getElementById("legend").innerHTML = Object.entries(CATS).map(([c, v]) => `
+    <div class="row"><label><input type="checkbox" data-cat="${c}" ${visible[c] ? "checked" : ""}>
+      <span class="dot" style="background:${v.color}"></span>${v.label}</label>
+      <span class="num">${counts[c]}</span></div>`).join("");
+
+  const ibs = data.ships.filter(s => s.category === "icebreaker").sort((a, b) => b.lat - a.lat);
+  const ibList = document.getElementById("ibList");
+  ibList.innerHTML = ibs.length ? "" : '<span class="empty">None in the area right now</span>';
+  ibs.forEach(s => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${esc(s.name)}</span><span class="num">${s.sog ?? "–"} kn</span>`;
+    b.onclick = () => map.flyTo([s.lat, s.lon], 9);
+    ibList.appendChild(b);
+  });
+
+  const feats = data.dirways?.features ?? [];
+  if (feats.length) {
+    L.geoJSON(data.dirways, { style: { color: "#1e3a8a", weight: 2, dashArray: "6 5" },
+      onEachFeature: (f, l) => l.bindPopup(esc(f.properties?.name ?? "Dirway")) }).addTo(dirLayer);
+  }
+  document.getElementById("dirInfo").textContent = feats.length
+    ? `${feats.length} route(s) published by the icebreakers.`
+    : "No routes published yet. They appear when the icebreaking season starts.";
+  applyVisibility();
+}
+
+function applyVisibility() {
+  for (const c of Object.keys(CATS)) visible[c] ? map.addLayer(layers[c]) : map.removeLayer(layers[c]);
+}
+document.getElementById("legend").addEventListener("change", e => {
+  const c = e.target.dataset.cat; if (!c) return;
+  visible[c] = e.target.checked; applyVisibility();
+});
+document.getElementById("toggle").addEventListener("click", () =>
+  document.getElementById("panel").classList.toggle("collapsed"));
+
+async function load() {
+  try {
+    const sep = DATA_URL.includes("?") ? "&" : "?";
+    const r = await fetch(`${DATA_URL}${sep}t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    render(await r.json());
+  } catch (err) {
+    document.getElementById("updated").textContent =
+      lastData ? "Could not refresh; showing the last data." : `Could not load live data (${err.message}).`;
+    console.error(err);
+  }
+}
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

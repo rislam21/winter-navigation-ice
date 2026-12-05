@@ -10,7 +10,7 @@ the date, what was done, why, and anything that needs follow-up.
 | Code | `main` branch | collector, analysis, historical scripts, live map |
 | Collected data | `data` branch | Parquet per run (`data/ais/date=…/HHMMSS.parquet`), hourly vessel metadata and winter navigation JSON |
 | Live map data | `live` branch | `latest.json`, overwritten every run (no history kept) |
-| Live map website | GitHub Pages, `main` → `/docs` | https://rislam21.github.io/winter-navigation-ice/ |
+| Website | GitHub Pages, `main` → `/docs` | home https://rislam21.github.io/winter-navigation-ice/ · live map `/map.html` |
 | Collector schedule | **cron-job.org** job "winter-nav collector", every 10 min | calls the GitHub API `workflow_dispatch` for `collect.yml`; GitHub's own `schedule` is only a backup (unreliable) |
 | Access token | GitHub fine-grained token `winter-nav-trigger` | repo `winter-navigation-ice` only, Actions: Read and write. **Expires ~4 March 2027**, renew before then and update the cron-job.org `Authorization` header |
 | Backup storage | Seafile (500 GB), `https://seafile.utu.fi`, desktop client with UTU SSO | project folder synced as a library; run task "2. Get latest data" weekly; archive each winter as a GitHub Release |
@@ -29,6 +29,12 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Project website built** on GitHub Pages (`docs/`): Home (story, live numbers read from `latest.json`, main
+  finding), Live map (moved from `index.html` to `map.html`, with a link back home), Results (both historical
+  charts, explanations, honest limits, a placeholder for this winter's live results), Method & data (pipeline
+  diagram with Mermaid, step-by-step method, data sources and licences, tools, related work) and About
+  (background, why the project, skills shown, GitHub link). Shared `assets/style.css` and `assets/site.js`.
+  Checked in a headless browser (desktop + mobile, no errors). To do: add a LinkedIn link on the About page.
 - **VTT contacts researched:** VTT's chatbot says there is no confirmed ongoing VTT project matching this one.
   The closest VTT service is "Arctic marine technology and ice mechanics" (ice conditions, ice loads, ice
   modelling; no AIS or traffic analysis). People listed there: Jaakko Heinonen (Principal Scientist, ice research;

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method &amp; data – Winter Navigation in the Gulf of Bothnia</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav" id="site-nav" aria-label="Site"></nav>
+
+<section>
+  <div class="wrap">
+    <h2>Method &amp; data</h2>
+    <p class="sub">Everything runs on free, open data and free tools. All code is on
+      <a href="https://github.com/rislam21/winter-navigation-ice">GitHub</a>.</p>
+    <pre class="mermaid">
+flowchart LR
+  T["cron-job.org timer<br/>every 10 min"] --> C["Collector<br/>GitHub Actions"]
+  A["Digitraffic AIS<br/>ship positions"] --> C
+  W["Winter navigation API<br/>icebreakers, routes"] --> C
+  C --> P["Parquet files<br/>data branch"]
+  C --> L["Live map<br/>this website"]
+  P --> D["DuckDB<br/>SQL over Parquet"]
+  I["FMI ice charts<br/>Copernicus"] --> D
+  H["History 2006–2024<br/>EMODnet, HELCOM"] --> D
+  D --> AN["Analysis<br/>clustering, comparison"]
+  AN --> R["Results<br/>this website"]
+    </pre>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>How it works, step by step</h2>
+    <div class="steps">
+      <div class="step"><h3>Collect</h3>
+        <p>Every 10 minutes a Python script on GitHub Actions downloads all ship positions in the Gulf of Bothnia
+          (17–25.8°E, 60.3–66°N) from Fintraffic's open AIS service. Once an hour it also saves ship names and types,
+          plus icebreaker information and routes ("dirways"). Each run is stored as one small Parquet file.</p></div>
+      <div class="step"><h3>Publish live</h3>
+        <p>Each run also writes a small JSON file with every ship's position and 2-hour trail, which the
+          <a href="map.html">live map</a> reads.</p></div>
+      <div class="step"><h3>Store &amp; back up</h3>
+        <p>The data lives on a separate <code>data</code> branch on GitHub (about 300–400 MB per winter), is pulled to a laptop
+          for analysis, and is backed up to university cloud storage.</p></div>
+      <div class="step"><h3>Measure ship behaviour</h3>
+        <p>Each ship's track is cut into 1-hour segments. For each segment: average and variability of speed, share
+          of time stopped, distance, straightness, turning and distance to the nearest icebreaker. K-means clustering
+          then groups the segments into behaviour types such as free sailing, convoy, waiting, or slowed by ice.</p></div>
+      <div class="step"><h3>Compare winters</h3>
+        <p>For 20 winters, the daily FMI ice charts give each winter a severity score (ice area, ice days and total ice
+          volume). It is compared with monthly EMODnet vessel-hours, yearly HELCOM traffic maps and icebreaker waiting times.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Data sources</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Source</th><th>Period</th><th>Licence</th></tr></thead>
+        <tbody>
+          <tr><td>Ship positions (AIS), ship details</td><td>Fintraffic Digitraffic</td><td>live, Dec 2026 →</td><td>CC 4.0 BY</td></tr>
+          <tr><td>Icebreakers, routes (winter navigation)</td><td>Fintraffic Digitraffic</td><td>live, Dec 2026 →</td><td>CC 4.0 BY</td></tr>
+          <tr><td>Daily ice charts (area, thickness)</td><td>Finnish Meteorological Institute via Copernicus Marine</td><td>2006–2026</td><td>Copernicus Marine licence (free)</td></tr>
+          <tr><td>Monthly vessel density (cargo, tanker)</td><td>EMODnet Human Activities</td><td>2017–2024</td><td>CC BY 4.0</td></tr>
+          <tr><td>Yearly shipping traffic maps</td><td>HELCOM</td><td>2006–2024</td><td>HELCOM data policy</td></tr>
+          <tr><td>Icebreaker season results</td><td>Arctia, Fintraffic news</td><td>selected seasons</td><td>cited per season</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Tools</h2>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">pandas</span><span class="tag">DuckDB</span><span class="tag">Parquet</span>
+      <span class="tag">scikit-learn</span><span class="tag">xarray</span><span class="tag">rasterio</span><span class="tag">matplotlib</span>
+      <span class="tag">GitHub Actions</span><span class="tag">GitHub Pages</span><span class="tag">Leaflet</span><span class="tag">pytest</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Related work</h2>
+    <p class="sub">This project builds on earlier research. Unlike most of it, it uses only open data and runs continuously.</p>
+    <ul class="points">
+      <li><strong>VoyStat</strong> (VTT, Winter Navigation Research Board): ship travel times in ice in the Bay of Bothnia, winters 2006 and 2007.</li>
+      <li><strong>IceTrafPrep</strong> (VTT, 2014): feasibility of a "trafficability" ice chart service based on AIS.</li>
+      <li><strong>ISABELIA / IceCast</strong> (VTT, ESA): situational awareness and ETA estimation for ships in ice.</li>
+      <li><strong>Ice performance of Baltic IA Super traffic 2007–2016</strong> (FMI): AIS data linked with ice parameters.</li>
+      <li><strong>AI-augmented ship traffic digital twin for winter navigation</strong> (Chalmers, 2026–2027).</li>
+    </ul>
+  </div>
+</section>
+
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ behave in ice: sailing freely, following an icebreaker in a convoy, waiting, or 
 
 **Author:** Rabiul Islam · MSc Data Analytics, University of Turku
 
-**Live map:** https://rislam21.github.io/winter-navigation-ice/ (ships and icebreakers, updated every 10 minutes)
+**Project website:** https://rislam21.github.io/winter-navigation-ice/ · **Live map:** https://rislam21.github.io/winter-navigation-ice/map.html (ships and icebreakers, updated every 10 minutes)
 
 Every change to the project is recorded in [`PROJECT_LOG.md`](PROJECT_LOG.md).
 
@@ -57,7 +57,7 @@ flowchart LR
   AN --> R["5. Results dashboard<br/>planned"]
 ```
 
-Live map: https://rislam21.github.io/winter-navigation-ice/ · Whiteboard version of this diagram:
+Live map: https://rislam21.github.io/winter-navigation-ice/map.html · Whiteboard version of this diagram:
 https://claude.ai/artifact/Km7NY1eGybHitQaF32iCzR
 
 | Part | Tool | Runs where |
@@ -133,7 +133,8 @@ longer. See [`historical/README.md`](historical/README.md).
 - [ ] Run the historical analysis and publish the charts
 - [ ] Join ice thickness to every segment (by position and day)
 - [ ] Model: how much ice slows ships, by ship size/type
-- [x] Live map (GitHub Pages, `docs/index.html`)
+- [x] Live map (GitHub Pages, `docs/map.html`)
+- [x] Project website (home, results, method & data, about) in `docs/`
 - [ ] Ice thickness layer on the live map
 - [ ] Dashboard: winter map of delays and bottlenecks
 
