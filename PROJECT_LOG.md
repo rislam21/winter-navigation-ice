@@ -22,13 +22,18 @@ the date, what was done, why, and anything that needs follow-up.
 - [x] Run the historical analysis on the laptop (`historical/README.md`)
 - [ ] Add more icebreaker seasons to `historical/season_stats.csv` (only 3 with waiting times)
 - [ ] Add an ice-thickness layer to the live map
-- [ ] Email researchers (VTT: Robin Berglund, VoyStat author) once the first results exist
+- [ ] Email researchers once the first results exist: VTT Jaakko Heinonen (ice) and/or Robin Berglund (VoyStat); also FMI ice service, Aalto/TalTech
 - [ ] Add a "Related work" section to the README (VoyStat, IceTrafPrep, IceCast, Chalmers digital twin)
 
 ---
 
 ## 2026-12-05
 
+- **VTT contacts researched:** VTT's chatbot says there is no confirmed ongoing VTT project matching this one.
+  The closest VTT service is "Arctic marine technology and ice mechanics" (ice conditions, ice loads, ice
+  modelling; no AIS or traffic analysis). People listed there: Jaakko Heinonen (Principal Scientist, ice research;
+  also a speaker at Arctic Outlook 2026), Eeva Mikkola (Research Team Leader), Timo Karlsson (Senior Scientist),
+  Mia Toivanen (sales lead). Earlier VTT winter-traffic work (VoyStat, DistAssist) was by Robin Berglund.
 - **README "Results so far" section added** with the two final historical charts (`docs/img/severity_by_winter.png`,
   `docs/img/severity_vs_shipping.png`, made on the laptop with H7) and the main finding plus caveats.
 - **Historical results, clean version** (2015–16 excluded as incomplete):
