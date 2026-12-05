@@ -113,14 +113,17 @@ def test_helcom_counts_each_year_once_and_skips_2021_2022():
 
 def test_severity_units_and_data_gaps():
     lat, lon = np.linspace(64, 65, 10), np.linspace(22, 23, 10)
-    times = pd.date_range("2016-01-01", periods=10).values
-    conc = np.zeros((10, 10, 10)); conc[:5] = 100.0             # percent
-    thick = np.zeros((10, 10, 10)); thick[:5] = 40.0            # cm
-    thick[2, 0, 0] = 900.0                                      # impossible -> ignored
+    times = pd.date_range("2015-11-01", periods=220).values
+    conc = np.full((220, 10, 10), np.nan)               # no charts in Nov and late spring (normal)
+    conc[40:190] = 0.0
+    conc[50:180] = 100.0                                # 130 ice days, percent
+    thick = np.where(np.nan_to_num(conc) > 0, 40.0, 0.0)   # cm
+    thick[60, 0, 0] = 900.0                             # impossible -> ignored
     r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
-    assert r["ice_days"] == 5 and "only 5 ice days" in r["notes"]   # too short a winter -> flagged
+    assert r["data_ok"] and "DATA GAP" not in r["notes"]          # 70 empty days are fine
+    assert r["ice_days"] == 130 and r["chart_days"] == 150
     assert abs(r["peak_mean_thickness_cm"] - 40) < 1e-6
-    conc[3:] = np.nan                                           # 7 of 10 days missing
+    conc[70:] = np.nan                                  # file broken after 30 chart days
     r = severity_from_arrays(times, lat, lon, conc, thick, min_extent_km2=100)
     assert not r["data_ok"] and "DATA GAP" in r["notes"]
 

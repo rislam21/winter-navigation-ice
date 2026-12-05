@@ -18,7 +18,7 @@ from common import cell_area_km2
 
 CONC_NAMES = ("sea_ice_area_fraction", "siconc", "ice_concentration", "SIC", "conc")
 MIN_ICE_DAYS = 60          # the Bothnian Bay freezes every winter for months; fewer days = broken file
-MAX_MISSING_SHARE = 0.10   # more missing days than this -> winter flagged as unreliable
+MIN_DATA_DAYS = 100        # normal winters have ~140-180 chart days; fewer = incomplete file
 MAX_THICKNESS_M = 3.0   # charted Baltic ice thickness is far below this; larger values are errors
 THICK_NAMES = ("sea_ice_thickness", "sithick", "ice_thickness", "SIT", "thick")
 
@@ -44,9 +44,12 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
         has_data = np.isfinite(th0).any(axis=(1, 2))
         ice = np.nan_to_num(th0) > 0
         cover = ice.astype(float)
+    # FMI publishes no chart on ice-free days (November, late spring), so missing days are normal.
+    # A winter is only incomplete when it has far fewer chart days than a normal season (~140-180).
     missing_days = int((~has_data).sum())
-    if missing_days > MAX_MISSING_SHARE * len(has_data):
-        notes.append(f"DATA GAP: {missing_days} of {len(has_data)} days have no data")
+    data_days = int(has_data.sum())
+    if data_days < MIN_DATA_DAYS:
+        notes.append(f"DATA GAP: only {data_days} of {len(has_data)} days have ice charts")
 
     extent = (ice * area).sum(axis=(1, 2))                       # km2 per day
     out = {
@@ -74,6 +77,7 @@ def severity_from_arrays(times, lat, lon, conc=None, thick=None, min_extent_km2=
         notes.append(f"DATA GAP: only {out['ice_days']} ice days; the Bothnian Bay freezes every winter, "
                      "so the file is probably incomplete")
     out["missing_days"] = missing_days
+    out["chart_days"] = data_days
     out["data_ok"] = not any(n.startswith("DATA GAP") for n in notes) and out["ice_days"] > 0
     out["notes"] = "; ".join(notes)
     return out

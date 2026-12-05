@@ -28,6 +28,10 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Data-gap rule corrected:** every winter has 48–89 days without charts (no ice in November and late
+  spring, so FMI publishes nothing). That's normal, so the rule is now "fewer than 100 chart days", with
+  normal winters at ~140–180. Only **2015–16** fails (about 25 chart days of 228, still after re-download),
+  so that winter is excluded as incomplete in the Copernicus data. A `chart_days` column was added.
 - **Ice units:** the per-day unit check gave false "mixes cm and m" notes (ice-free days look like metres).
   The data is in cm throughout, so units are decided per file again. Fill values are dropped and >3 m ignored.
 - **2015–16 ice file is incomplete** (only 16 ice days, almost no thickness data, same before and after the
