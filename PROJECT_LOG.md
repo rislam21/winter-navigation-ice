@@ -28,6 +28,14 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Historical results, clean version** (2015–16 excluded as incomplete):
+  - EMODnet winter/summer cargo+tanker vessel-hours (7 winters 2017–18 to 2023–24): mostly 0.89–0.95;
+    the harshest winter, 2023–24, is highest at 1.05. EMODnet measures **time at sea**, not ship counts,
+    so slower, waiting ships in ice add hours. That fits longer icebreaker waits (2.6 h in 2019–20 → 6.4 h
+    in 2023–24). n is small and one point drives it, so it's a hint, not proof.
+  - HELCOM yearly cargo+tanker crossings: weak link to severity; the swings follow the economy.
+  - Overall story: **ice doesn't reduce how many ships come; it costs time**. That's what the live
+    collector measures this winter. 2024–25 has no EMODnet ratio (data ends Dec 2024).
 - **Data-gap rule corrected:** every winter has 48–89 days without charts (no ice in November and late
   spring, so FMI publishes nothing). That's normal, so the rule is now "fewer than 100 chart days", with
   normal winters at ~140–180. Only **2015–16** fails (about 25 chart days of 228, still after re-download),
