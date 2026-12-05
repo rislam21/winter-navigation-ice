@@ -127,3 +127,16 @@ def test_severity_handles_mixed_units_per_day():
     assert r["ice_days"] == 3                       # all three icy days count
     assert abs(r["peak_mean_thickness_cm"] - 40) < 1e-6
     assert "mixes" in r["notes"]
+
+
+def test_summer_is_june_to_august_of_the_start_year():
+    from compare import winter_traffic
+    rows = []
+    for m in range(1, 13):
+        for y in (2017, 2018):
+            v = 100.0 if m in (6, 7, 8) and y == 2017 else (50.0 if m in (6, 7, 8) else 80.0)
+            rows.append({"source": "emodnet", "ship_type": "09", "year": y, "month": m, "value": v})
+    t = winter_traffic(pd.DataFrame(rows))
+    assert t.loc["2017-18", "summer_vessel_hours_per_month"] == 100.0     # Jun-Aug 2017
+    assert abs(t.loc["2017-18", "winter_to_summer_ratio"] - 0.8) < 1e-9
+    assert "2016-17" not in t["winter_vessel_hours_per_month"].dropna().index   # no Dec 2016 -> incomplete

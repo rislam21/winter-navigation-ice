@@ -75,7 +75,13 @@ def winter_traffic(traffic: pd.DataFrame) -> pd.DataFrame:
         tot = monthly.groupby(["year", "month"])["value"].sum().reset_index()
         tot["winter"] = [winter_label(y, m) for y, m in zip(tot["year"], tot["month"])]
         w = tot[tot["month"].isin(WINTER_MONTHS)].groupby("winter")["value"].mean()
-        s = tot[tot["month"].isin(SUMMER_MONTHS)].groupby("winter")["value"].mean()  # summer before
+        # the summer before a winter = June-August of the year the winter starts in
+        summer = tot[tot["month"].isin(SUMMER_MONTHS)]
+        s = summer.groupby("year")["value"].mean()
+        s.index = [f"{int(y)}-{(int(y) + 1) % 100:02d}" for y in s.index]
+        # a winter needs all five months (Dec-Apr) to be compared fairly
+        n = tot[tot["month"].isin(WINTER_MONTHS)].groupby("winter")["month"].nunique()
+        w = w[n.reindex(w.index) == len(WINTER_MONTHS)]
         out.append(pd.DataFrame({"winter_vessel_hours_per_month": w,
                                  "summer_vessel_hours_per_month": s}))
     h = helcom_by_type(traffic[traffic["source"] == "helcom"])

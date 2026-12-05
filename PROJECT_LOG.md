@@ -28,6 +28,11 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-05
 
+- **Bug fixed (EMODnet ratio):** "summer before" mixed June of the following year with July–August of
+  the start year (2016–17 got only June 2017, ratio 0.70). Now summer = June–August of the year the
+  winter starts in, and a winter is only used when all five months Dec–Apr exist (test added).
+- **Open issue:** after the per-day unit fix, 2015–16 dropped to almost no ice volume (was ~770), which
+  is not believable. Waiting for the H4 output to inspect that winter's file.
 - **EMODnet downloaded** (cargo 09 + tanker 10, 96 monthly maps each, 2017–2024). Two bugs found in the
   terminal output and fixed:
   1. File names use `YYYYMMDD` (`vesseldensity_09_20200101.tif`). The old parser read 2020 as years
