@@ -88,6 +88,12 @@
       "type": "shell",
       "command": ".venv/Scripts/python.exe historical/download_traffic.py emodnet",
       "problemMatcher": []
+    },
+    {
+      "label": "H-check. Inspect the 2015-16 ice file",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe historical/inspect_ice.py historical/data/ice/ice_2015-16.nc",
+      "problemMatcher": []
     }
   ]
 }
