@@ -27,6 +27,14 @@ the date, what was done, why, and anything that needs follow-up.
 
 ---
 
+## 2026-12-07
+
+- **One failed run** (00:30 UTC, GitHub emailed "All jobs have failed"): the data was collected and saved
+  (205 positions), but GitHub briefly rejected the force-push of the live map file (`! [remote rejected] live`).
+  1 failure out of the last 100 runs, and the next runs succeeded. Fix: the live push now retries 3 times and only gives a
+  warning instead of failing the run, so a temporary GitHub hiccup no longer sends an error email.
+  Also updated `actions/checkout` to v5 and `actions/setup-python` to v6 (GitHub is retiring Node 20).
+
 ## 2026-12-05
 
 - **Project website built** on GitHub Pages (`docs/`): Home (story, live numbers read from `latest.json`, main
