@@ -48,6 +48,10 @@ jobs:
       - name: Collect
         run: python src/collect.py --out databranch/data --live live
 
+      - name: Daily statistics for the website
+        continue-on-error: true
+        run: python src/daily_stats.py --data databranch/data --out live/stats.json
+
       - name: Commit and push data
         working-directory: databranch
         run: |
@@ -72,7 +76,7 @@ jobs:
           git init --quiet -b live
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest.json
+          git add -A
           git commit --quiet -m "live $(date -u +%Y-%m-%dT%H:%MZ)"
           # GitHub sometimes rejects a push for a moment; retry, and never fail the whole run for the map file
           for i in 1 2 3; do
