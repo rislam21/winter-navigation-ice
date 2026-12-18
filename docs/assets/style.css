@@ -1,5 +1,5 @@
 :root {
-  --navy: #0b2545;
+  --navy: #0e2a3b;
   --sea: #13315c;
   --ice: #eef4fa;
   --ice-2: #dce8f3;
@@ -24,7 +24,7 @@ img { max-width: 100%; height: auto; }
 .nav { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 10; }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; }
 .brand { color: #fff; text-decoration: none; font-weight: 650; letter-spacing: .01em; }
-.brand span { color: #9cc3e6; font-weight: 500; }
+.brand span { color: #9cc3e6; font-weight: 500; margin-left: 6px; }
 .nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; flex-wrap: wrap; }
 .nav a.link { color: #d6e6f5; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 15px; }
 .nav a.link:hover, .nav a.link[aria-current="page"] { background: rgba(255,255,255,.12); color: #fff; }

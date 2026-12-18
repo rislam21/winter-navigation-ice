@@ -184,6 +184,34 @@ def plots(table: pd.DataFrame, out: Path) -> None:
         plt.close(fig)
 
 
+SITE_FIELDS = {"max_extent_km2": "max_extent_km2", "ice_days": "ice_days", "volume_days_km3": "ice_volume",
+               "peak_mean_thickness_cm": "peak_thickness_cm", "date_of_max": "date_of_max",
+               "helcom_cargo_tanker_crossings": "cargo_tanker_crossings", "avg_wait_hours": "wait_hours",
+               "pct_without_waiting": "pct_without_waiting", "winter_to_summer_ratio": "hours_ratio"}
+
+
+def export_site_json(table: pd.DataFrame, path: Path) -> None:
+    """Write the data behind the website's interactive charts (docs/data/history.json)."""
+    import json
+
+    winters = []
+    for w, row in table.iterrows():
+        r = {"winter": str(w)}
+        for col, key in SITE_FIELDS.items():
+            if col in table and pd.notna(row.get(col)):
+                v = row[col]
+                r[key] = v if isinstance(v, str) else round(float(v), 3)
+        if len(r) > 1:
+            winters.append(r)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "source": "historical/compare.py outputs (FMI/Copernicus ice, EMODnet and HELCOM traffic, Arctia/Fintraffic)",
+        "excluded": {"2015-16 ice": "incomplete Copernicus file", "HELCOM 2017-2018": "not published",
+                     "HELCOM 2021-2022": "different method"},
+        "winters": winters}, indent=1))
+    print(f"Website data updated: {path}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="historical/outputs")
@@ -199,6 +227,7 @@ def main() -> None:
     corr = correlations(table)
     corr.to_csv(out / "correlations.csv", index=False)
     plots(table, out)
+    export_site_json(table, Path(__file__).resolve().parents[1] / "docs" / "data" / "history.json")
     print(table.round(2).to_string())
     print("\nCorrelations (few winters -> treat as hints, not proof):")
     print(corr.to_string(index=False) if len(corr) else "  not enough overlapping winters yet")

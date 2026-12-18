@@ -9,7 +9,7 @@
   const nav = document.getElementById("site-nav");
   if (nav) {
     nav.innerHTML = `<div class="wrap">
-      <a class="brand" href="index.html">Winter Navigation <span>· Gulf of Bothnia</span></a>
+      <a class="brand" href="index.html">Winter Navigation <span>Gulf of Bothnia</span></a>
       <ul>${pages.map(([href, label]) =>
         `<li><a class="link" href="${href}"${href === here ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul>
     </div>`;
@@ -17,8 +17,7 @@
   const foot = document.getElementById("site-footer");
   if (foot) {
     foot.innerHTML = `<div class="wrap">
-      Built by Rabiul Islam ·
-      <a href="https://www.linkedin.com/in/rabiul-islam24/">LinkedIn</a> ·
+      Built by Rabiul Islam. <a href="https://www.linkedin.com/in/rabiul-islam24/">LinkedIn</a>,
       <a href="https://github.com/rislam21/winter-navigation-ice">Source code on GitHub</a><br>
       Data: Fintraffic / digitraffic.fi (CC 4.0 BY), FMI ice charts via Copernicus Marine Service,
       EMODnet Human Activities (CC BY 4.0), HELCOM, Arctia. Not for navigation.

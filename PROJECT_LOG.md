@@ -27,6 +27,23 @@ the date, what was done, why, and anything that needs follow-up.
 
 ---
 
+## 2026-12-18
+
+- **Home page redesigned** in a nautical "ice chart" style (Barlow Condensed + IBM Plex Sans, chart-paper and sea
+  colours, signal red for icebreakers). The live map is now the full-width header, with every ship drawn on it and
+  the title in a chart cartouche; live numbers count up in a bar along the bottom of the map.
+- **Three interactive charts** (plain SVG, no chart library; hover, tap and keyboard): *This winter, day by day*
+  (cargo speed Bothnian Bay vs Bothnian Sea, share of cargo ships stopped in the Bay, ships in the area),
+  *Twenty winters of ice* (ice volume / largest ice area / ice days, with a detail panel and rank for each winter),
+  and *Does a harsh winter change shipping?* (waiting time or cargo + tanker traffic against ice volume, with
+  trend line and correlation r).
+- **New data for the site:** `src/daily_stats.py` runs in every collector run (DuckDB over all Parquet files) and
+  writes `stats.json` (daily averages) to the `live` branch, tested live on GitHub (17 days on first run).
+  `docs/data/history.json` holds the 20-winter results, and `historical/compare.py` (H7) now rewrites it
+  automatically, including EMODnet hours at sea, which then appears as a third option in the shipping chart.
+- Tested in a headless browser on desktop and mobile with real data (no errors). Fixed: link colours, axis
+  scales, rounded tick values, narrow-screen layout and readable chart text on phones.
+
 ## 2026-12-07
 
 - **One failed run** (00:30 UTC, GitHub emailed "All jobs have failed"): the data was collected and saved

@@ -3,77 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Winter Navigation in the Gulf of Bothnia – how ice changes ship traffic</title>
-<meta name="description" content="Open-data project by Rabiul Islam: live ship and icebreaker map of the Gulf of Bothnia and 20 winters of ice and shipping data.">
+<title>Winter Navigation in the Gulf of Bothnia: how ice changes ship traffic</title>
+<meta name="description" content="Live map of every ship and icebreaker in the Gulf of Bothnia, updated every 10 minutes, and 20 winters of ice and shipping data. Open-data project by Rabiul Islam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
-<body>
+<body class="home">
 <nav class="nav" id="site-nav" aria-label="Site"></nav>
 
-<header class="hero">
-  <div class="wrap">
-    <p class="eyebrow">Open-data project · Gulf of Bothnia · 2006–today</p>
+<header class="hero-map">
+  <div id="hero-map" role="region" aria-label="Live map of ships in the Gulf of Bothnia"></div>
+  <div class="cartouche">
+    <p class="coords">Gulf of Bothnia, 60.3–66°N, 17–25.8°E</p>
     <h1>How ice changes ship traffic in the Gulf of Bothnia</h1>
-    <p class="lead">Every winter the northern Baltic freezes, and hundreds of ships still have to reach Finnish and
-      Swedish ports behind icebreakers. This project follows them live, every 10 minutes, and compares
-      20 winters of ice and shipping data.</p>
-    <div class="btns">
-      <a class="btn primary" href="map.html">Open the live map</a>
-      <a class="btn ghost" href="results.html">See the results</a>
+    <p>Every winter the northern Baltic freezes, and ships still have to reach Finnish and Swedish ports behind
+      icebreakers. Behind this box is every ship in the area right now. This project follows them every 10 minutes
+      and compares 20 winters of ice and shipping data.</p>
+    <div class="cta">
+      <a class="go" href="map.html">Open the full live map</a>
+      <a class="soft" href="#winters">Explore 20 winters</a>
+    </div>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><b style="background:#c8102e"></b>Icebreaker</span>
+    <span><b style="background:#2f6e8e"></b>Cargo and tanker</span>
+    <span><b style="background:#8fb8cc"></b>Other ships</span>
+  </div>
+  <div class="livebar">
+    <div class="row" aria-live="polite">
+      <div class="pulse" id="ls-updated"><i aria-hidden="true"></i>Loading live data</div>
+      <div><div class="n" id="ls-ships">–</div><div class="l">ships in the area</div></div>
+      <div><div class="n" id="ls-moving">–</div><div class="l">moving now</div></div>
+      <div><div class="n" id="ls-ib">–</div><div class="l">icebreakers in the area</div></div>
+      <div><div class="n"><span id="ls-bay">–</span> / <span id="ls-sea">–</span></div><div class="l">cargo speed (kn), Bay / Sea</div></div>
     </div>
   </div>
 </header>
 
-<section>
-  <div class="wrap">
-    <h2><span class="live-dot" aria-hidden="true"></span>Right now in the Gulf of Bothnia</h2>
-    <p class="sub" id="ls-updated">Loading live data…</p>
-    <div class="grid c4" id="live-stats">
-      <div class="card stat"><div class="big" id="ls-ships">–</div><div class="lbl">ships in the area</div></div>
-      <div class="card stat"><div class="big" id="ls-moving">–</div><div class="lbl">moving (≥ 1 knot)</div></div>
-      <div class="card stat"><div class="big" id="ls-ib">–</div><div class="lbl">icebreakers in the area</div></div>
-      <div class="card stat"><div class="big"><span id="ls-bay">–</span> / <span id="ls-sea">–</span></div>
-        <div class="lbl">avg cargo/tanker speed (kn), Bothnian Bay / Bothnian Sea</div></div>
+<section class="band" id="this-winter">
+  <div class="wrap split">
+    <div class="intro">
+      <h2>This winter, day by day</h2>
+      <p>Daily averages from every snapshot the collector has taken since December 2026.</p>
+      <p>Watch the Bothnian Bay. When the ice arrives there, cargo ships slow down and wait for icebreakers,
+        so its line should drop below the Bothnian Sea's.</p>
+      <p class="small" id="tw-note">Bothnian Bay: north of 63.5°N. Speeds are for moving cargo and tanker ships.</p>
+    </div>
+    <div>
+      <div class="toggle" role="group" aria-label="Choose what the chart shows">
+        <button type="button" data-m="speed" aria-pressed="true">Cargo speed</button>
+        <button type="button" data-m="stopped">Stopped in the Bay</button>
+        <button type="button" data-m="ships">Ships in the area</button>
+      </div>
+      <div class="chart" id="chart-winter"><div class="tip"></div></div>
+      <div class="keyline" id="key-winter"></div>
     </div>
   </div>
 </section>
 
-<section class="alt">
+<section class="band" id="winters">
   <div class="wrap">
-    <h2>The main finding so far</h2>
-    <p class="finding">Ice doesn't reduce how many ships come to the Gulf of Bothnia. <strong>It costs time:</strong>
-      longer waits for icebreakers and more hours at sea.</p>
-    <div class="grid c3" style="margin-top:20px">
-      <div class="card stat"><div class="big">2.6 → 6.4 h</div>
-        <div class="lbl">average icebreaker waiting time, mild 2019–20 vs harsh 2023–24</div></div>
-      <div class="card stat"><div class="big">±10%</div>
-        <div class="lbl">yearly cargo + tanker traffic varies little with ice and follows the economy instead</div></div>
-      <div class="card stat"><div class="big">20 winters</div>
-        <div class="lbl">of FMI ice charts analysed (2006–07 to 2025–26)</div></div>
+    <h2>Twenty winters of ice</h2>
+    <p class="intro" style="max-width:62ch;color:#2c4656">How harsh each winter was in the Gulf of Bothnia, from daily FMI ice charts.
+      Select a winter to see its numbers.</p>
+    <div class="split side">
+      <div>
+        <div class="toggle" role="group" aria-label="Choose the ice measure">
+          <button type="button" data-m="ice_volume" aria-pressed="true">Ice volume</button>
+          <button type="button" data-m="max_extent_km2">Largest ice area</button>
+          <button type="button" data-m="ice_days">Ice days</button>
+        </div>
+        <div class="chart" id="chart-winters"><div class="tip"></div></div>
+        <p class="stat-r" id="winters-note"></p>
+      </div>
+      <aside class="detail" id="winter-detail" aria-live="polite"></aside>
     </div>
-    <p style="margin-top:20px"><a href="results.html">Charts and caveats →</a></p>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p class="sub">A small, fully automatic data pipeline built only on free, open data.</p>
-    <div class="grid c3">
-      <div class="card"><h3>1. Collect</h3>
-        <p>A Python collector on GitHub Actions saves every ship position (AIS) and icebreaker route in the Gulf
-          of Bothnia every 10 minutes, all winter.</p></div>
-      <div class="card"><h3>2. Store &amp; query</h3>
-        <p>Parquet files, queried with DuckDB, plus 20 winters of FMI ice charts and EU/HELCOM traffic maps.</p></div>
-      <div class="card"><h3>3. Analyse &amp; show</h3>
-        <p>Ship tracks are cut into segments and clustered into behaviours: free sailing, convoy, waiting,
-          slowed by ice. Results appear here.</p></div>
+<section class="band" id="shipping">
+  <div class="wrap split">
+    <div class="intro">
+      <h2>Does a harsh winter change shipping?</h2>
+      <p>Each dot is one winter. Across the axis, how much ice there was. Up the axis, choose what to compare.</p>
+      <p>The number of ships barely changes with the ice; it follows the economy (the 2009 financial crisis is the low point).
+        Waiting for icebreakers does grow with the ice.</p>
+      <p class="small">Few winters have waiting-time data, so read these as hints, not proof.</p>
     </div>
-    <p style="margin-top:20px"><a href="method.html">Method, data sources and limits →</a></p>
+    <div>
+      <div class="toggle" role="group" aria-label="Choose what to compare with ice">
+        <button type="button" data-m="wait_hours" aria-pressed="true">Waiting for icebreakers</button>
+        <button type="button" data-m="cargo_tanker_crossings">Cargo and tanker traffic</button>
+      </div>
+      <div class="chart" id="chart-scatter"><div class="tip"></div></div>
+      <p class="stat-r" id="scatter-note"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="finding-big">Ice doesn't reduce how many ships come. <strong>It costs them time.</strong></p>
+    <p style="max-width:62ch;color:#2c4656">Longer waits for icebreakers and more hours at sea in harsh winters. This winter's live data is
+      collected to measure exactly how much.</p>
+    <div class="pipeline">
+      <div><h3><span>1</span>Collect</h3><p>Every 10 minutes, ship positions and icebreaker routes from Fintraffic's open data are saved by a script on GitHub.</p></div>
+      <div><h3><span>2</span>Store and query</h3><p>Parquet files queried with DuckDB, alongside 20 winters of FMI ice charts and HELCOM and EMODnet traffic maps.</p></div>
+      <div><h3><span>3</span>Analyse and publish</h3><p>Tracks are cut into hourly segments and clustered into behaviours: free sailing, convoy, waiting, slowed by ice.</p></div>
+    </div>
+    <div class="links">
+      <a href="results.html">Read the full results</a>
+      <a href="method.html">Method and data sources</a>
+      <a href="https://github.com/rislam21/winter-navigation-ice">Source code</a>
+    </div>
   </div>
 </section>
 
 <footer id="site-footer"></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/home.js"></script>
 </body>
 </html>
