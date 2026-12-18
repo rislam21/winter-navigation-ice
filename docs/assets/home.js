@@ -190,7 +190,7 @@
   setupToggle(document.querySelector("#this-winter .toggle"), mtr => { winterMetric = mtr; drawWinter(); });
 
   /* ---------- 3. twenty winters (bar chart + detail) ---------- */
-  let hist = [], barMetric = "ice_volume", selected = null;
+  let hist = [], barMetric = "ice_volume", selected = null, histMsg = "Loading the winter history…";
   const BAR = {
     ice_volume: { label: "Ice volume over the winter", unit: "km³·days", d: 0 },
     max_extent_km2: { label: "Largest ice area", unit: "km²", d: 0, note: "The largest area hits a ceiling of about 97,800 km² when the whole gulf freezes, so ice volume ranks the harshest winters better." },
@@ -227,8 +227,14 @@
         ${row("Cargo and tanker crossings", w.cargo_tanker_crossings == null ? null : fmt(w.cargo_tanker_crossings / 1e6, 2) + " million")}
       </dl>`;
   }
+  function emptyChart(box, text) {
+    box.querySelectorAll("svg, .empty").forEach(n => n.remove());
+    const p = document.createElement("p"); p.className = "empty"; p.style.cssText = "padding:40px 16px;margin:0";
+    p.textContent = text; box.appendChild(p);
+  }
   function drawBars() {
-    const box = $("chart-winters"); box.querySelectorAll("svg").forEach(n => n.remove());
+    const box = $("chart-winters"); box.querySelectorAll("svg, .empty").forEach(n => n.remove());
+    if (!hist.length) { emptyChart(box, histMsg); return; }
     const cfg = BAR[barMetric];
     const data = hist.filter(h => h[barMetric] != null);
     const Wd = chartWidth(box, 760), Hd = 300, m = { l: 56, r: 8, t: 12, b: 46 };
@@ -282,7 +288,8 @@
     return { r: sxy / Math.sqrt(sxx * syy), k: sxy / sxx, b: my - (sxy / sxx) * mx };
   }
   function drawScatter() {
-    const box = $("chart-scatter"); box.querySelectorAll("svg").forEach(n => n.remove());
+    const box = $("chart-scatter"); box.querySelectorAll("svg, .empty").forEach(n => n.remove());
+    if (!hist.length) { emptyChart(box, histMsg); $("scatter-note").textContent = ""; return; }
     const cfg = SC[scatterMetric];
     const data = hist.filter(h => h.ice_volume != null && h[scatterMetric] != null)
       .map(h => ({ w: h.winter, x: h.ice_volume, y: h[scatterMetric] / cfg.scale }));
@@ -332,10 +339,13 @@
       drawBars(); drawScatter();
       const harsh = hist.filter(h => h.ice_volume != null).sort((a, b) => b.ice_volume - a.ice_volume)[0];
       if (harsh) showDetail(harsh);
-    }).catch(() => { $("winters-note").textContent = "The winter history could not be loaded. Refresh the page to try again."; });
+    }).catch(() => {
+      histMsg = "The winter history could not be loaded. Refresh the page to try again.";
+      hist = []; drawBars(); drawScatter(); $("winters-note").textContent = "";
+    });
   }
 
-  initMap(); loadLive(); loadStats(); loadHistory();
+  initMap(); loadLive(); loadStats(); drawBars(); drawScatter(); loadHistory();
   setInterval(loadLive, 5 * 60 * 1000);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawWinter(); drawBars(); drawScatter(); }, 200); });
 })();

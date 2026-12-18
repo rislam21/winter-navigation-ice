@@ -1,0 +1,190 @@
+{
+ "source": "historical/compare.py outputs (FMI/Copernicus ice, HELCOM traffic, Arctia/Fintraffic season reports)",
+ "excluded": {
+  "2015-16 ice": "incomplete Copernicus file",
+  "HELCOM 2017-2018": "not published",
+  "HELCOM 2021-2022": "different method"
+ },
+ "winters": [
+  {
+   "winter": "2005-06",
+   "cargo_tanker_crossings": 8382835
+  },
+  {
+   "winter": "2006-07",
+   "max_extent_km2": 66207,
+   "ice_days": 152,
+   "ice_volume": 975.64,
+   "peak_thickness_cm": 18.05,
+   "date_of_max": "2007-02-23",
+   "cargo_tanker_crossings": 8322865
+  },
+  {
+   "winter": "2007-08",
+   "max_extent_km2": 42112,
+   "ice_days": 143,
+   "ice_volume": 437.61,
+   "peak_thickness_cm": 16.62,
+   "date_of_max": "2008-03-24",
+   "cargo_tanker_crossings": 8452125
+  },
+  {
+   "winter": "2008-09",
+   "max_extent_km2": 61185,
+   "ice_days": 162,
+   "ice_volume": 1138.48,
+   "peak_thickness_cm": 18.64,
+   "date_of_max": "2009-02-18",
+   "cargo_tanker_crossings": 6952297
+  },
+  {
+   "winter": "2009-10",
+   "max_extent_km2": 97844,
+   "ice_days": 164,
+   "ice_volume": 2291.11,
+   "peak_thickness_cm": 18.24,
+   "date_of_max": "2010-02-24",
+   "cargo_tanker_crossings": 7104524
+  },
+  {
+   "winter": "2010-11",
+   "max_extent_km2": 97844,
+   "ice_days": 177,
+   "ice_volume": 2870.63,
+   "peak_thickness_cm": 32.08,
+   "date_of_max": "2011-02-27",
+   "cargo_tanker_crossings": 7886003
+  },
+  {
+   "winter": "2011-12",
+   "max_extent_km2": 60529,
+   "ice_days": 137,
+   "ice_volume": 856.4,
+   "peak_thickness_cm": 15.35,
+   "date_of_max": "2012-02-10",
+   "cargo_tanker_crossings": 7674905
+  },
+  {
+   "winter": "2012-13",
+   "max_extent_km2": 97844,
+   "ice_days": 171,
+   "ice_volume": 1764.99,
+   "peak_thickness_cm": 21.08,
+   "date_of_max": "2013-03-24",
+   "cargo_tanker_crossings": 7637082
+  },
+  {
+   "winter": "2013-14",
+   "max_extent_km2": 50636,
+   "ice_days": 157,
+   "ice_volume": 699.26,
+   "peak_thickness_cm": 13.77,
+   "date_of_max": "2014-02-01",
+   "cargo_tanker_crossings": 7592143
+  },
+  {
+   "winter": "2014-15",
+   "max_extent_km2": 36941,
+   "ice_days": 150,
+   "ice_volume": 350.49,
+   "peak_thickness_cm": 12.15,
+   "date_of_max": "2015-02-05",
+   "cargo_tanker_crossings": 7221383
+  },
+  {
+   "winter": "2015-16",
+   "cargo_tanker_crossings": 7341864
+  },
+  {
+   "winter": "2016-17",
+   "max_extent_km2": 54562,
+   "ice_days": 149,
+   "ice_volume": 953.46,
+   "peak_thickness_cm": 19.25,
+   "date_of_max": "2017-03-06"
+  },
+  {
+   "winter": "2017-18",
+   "max_extent_km2": 82641,
+   "ice_days": 172,
+   "ice_volume": 1492.18,
+   "peak_thickness_cm": 20.29,
+   "date_of_max": "2018-03-31"
+  },
+  {
+   "winter": "2018-19",
+   "max_extent_km2": 56611,
+   "ice_days": 160,
+   "ice_volume": 981.43,
+   "peak_thickness_cm": 20.15,
+   "date_of_max": "2019-02-16",
+   "cargo_tanker_crossings": 7758736
+  },
+  {
+   "winter": "2019-20",
+   "max_extent_km2": 36166,
+   "ice_days": 146,
+   "ice_volume": 437.06,
+   "peak_thickness_cm": 12.68,
+   "date_of_max": "2020-03-05",
+   "cargo_tanker_crossings": 7517938,
+   "wait_hours": 2.6,
+   "pct_without_waiting": 97.4
+  },
+  {
+   "winter": "2020-21",
+   "max_extent_km2": 57490,
+   "ice_days": 155,
+   "ice_volume": 909.25,
+   "peak_thickness_cm": 13.81,
+   "date_of_max": "2021-02-18"
+  },
+  {
+   "winter": "2021-22",
+   "max_extent_km2": 57724,
+   "ice_days": 186,
+   "ice_volume": 1390.45,
+   "peak_thickness_cm": 21.89,
+   "date_of_max": "2022-02-23"
+  },
+  {
+   "winter": "2022-23",
+   "max_extent_km2": 60856,
+   "ice_days": 182,
+   "ice_volume": 1074.97,
+   "peak_thickness_cm": 23.32,
+   "date_of_max": "2023-04-03",
+   "cargo_tanker_crossings": 7103043
+  },
+  {
+   "winter": "2023-24",
+   "max_extent_km2": 97844,
+   "ice_days": 203,
+   "ice_volume": 1906.61,
+   "peak_thickness_cm": 12.98,
+   "date_of_max": "2024-02-10",
+   "cargo_tanker_crossings": 7161757,
+   "wait_hours": 6.4,
+   "pct_without_waiting": 95.8
+  },
+  {
+   "winter": "2024-25",
+   "max_extent_km2": 54157,
+   "ice_days": 168,
+   "ice_volume": 731.61,
+   "peak_thickness_cm": 17.43,
+   "date_of_max": "2025-02-20",
+   "wait_hours": 4.8,
+   "pct_without_waiting": 91.5
+  },
+  {
+   "winter": "2025-26",
+   "max_extent_km2": 76270,
+   "ice_days": 169,
+   "ice_volume": 1009.57,
+   "peak_thickness_cm": 14.31,
+   "date_of_max": "2026-02-20",
+   "pct_without_waiting": 96.0
+  }
+ ]
+}

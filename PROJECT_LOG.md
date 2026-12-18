@@ -29,6 +29,10 @@ the date, what was done, why, and anything that needs follow-up.
 
 ## 2026-12-18
 
+- **Bug fixed (charts empty on the live site):** `docs/data/history.json` was never published because the `.gitignore`
+  rule `data/` (meant for raw data) also matched `docs/data/`. Added `!docs/data/` and committed the file. The
+  20-winter and shipping charts now also show a clear message while loading or if their data can't be loaded,
+  instead of empty axes. Lesson: check the live site itself, not only a local copy.
 - **Home page redesigned** in a nautical "ice chart" style (Barlow Condensed + IBM Plex Sans, chart-paper and sea
   colours, signal red for icebreakers). The live map is now the full-width header, with every ship drawn on it and
   the title in a chart cartouche; live numbers count up in a bar along the bottom of the map.

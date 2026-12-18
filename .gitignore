@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 data/
+# ...but the website's small data files must be published
+!docs/data/
 outputs/
 *.nc
 .venv/
