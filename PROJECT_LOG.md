@@ -18,7 +18,8 @@ the date, what was done, why, and anything that needs follow-up.
 ## Open follow-ups
 
 - [ ] **25 Feb 2027**: renew the GitHub token and update cron-job.org (reminder set)
-- [ ] **21 Dec 2026**: check collected data, pull to Seafile, run first clustering (reminder set)
+- [x] **21 Dec 2026**: data checked (healthy, no ice yet)
+- [ ] Pull data to the laptop/Seafile and run the first (pre-ice baseline) clustering
 - [x] Run the historical analysis on the laptop (`historical/README.md`)
 - [ ] Add more icebreaker seasons to `historical/season_stats.csv` (only 3 with waiting times)
 - [ ] Add an ice-thickness layer to the live map
@@ -26,6 +27,16 @@ the date, what was done, why, and anything that needs follow-up.
 - [ ] Add a "Related work" section to the README (VoyStat, IceTrafPrep, IceCast, Chalmers digital twin)
 
 ---
+
+## 2026-12-21
+
+- **Three-week check (reminder):** data every day since 5 Dec, 143–149 snapshots/day (target 144), 26 MB in
+  total. Last 100 runs all OK. 6 failed runs since 2 Dec (~2,400 runs, 99.8% OK), all temporary: Digitraffic briefly
+  answered 403 to the AIS request (2×), GitHub network/connect errors (3×), and one early live-push rejection
+  (fixed 7 Dec). No missing days.
+- **Ice season not started yet in the data:** no icebreaker routes (dirways) published, and the icebreakers
+  in the area (Ale, Frej, Atle, Ymer at Luleå; Voima in the south) are at 0 kn. Bothnian Bay cargo speed is still
+  ~10 kn, the same as the Bothnian Sea. The first clustering run will therefore be the **pre-ice baseline**.
 
 ## 2026-12-18
 
